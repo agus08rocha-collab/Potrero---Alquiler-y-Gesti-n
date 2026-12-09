@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgRadial" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0B0F17" />
+    </radialGradient>
+    <linearGradient id="pRoofGrad" x1="110" y1="110" x2="395" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00D2FF" />
+      <stop offset="50%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <linearGradient id="winGrad" x1="225" y1="225" x2="275" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <filter id="softGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0EA5E9" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgRadial)" stroke="#334155" stroke-width="4" />
+
+  <g filter="url(#softGlow)" fill="none" stroke="url(#pRoofGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 232 V132 H268 C332 132 372 170 372 226 C372 243 368 258 361 271" />
+    <path d="M168 272 V394 C198 394 218 372 218 338 V314 H270 C302 314 328 302 346 284" />
+    <path d="M126 266 L186 220 V192 H208 V204 L256 168 L386 268" />
+  </g>
+
+  <g fill="url(#winGrad)">
+    <rect x="234" y="226" width="17" height="17" rx="3" />
+    <rect x="259" y="226" width="17" height="17" rx="3" />
+    <rect x="234" y="251" width="17" height="17" rx="3" />
+    <rect x="259" y="251" width="17" height="17" rx="3" />
+  </g>
+</svg>

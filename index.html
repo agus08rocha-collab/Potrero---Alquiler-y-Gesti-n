@@ -64,16 +64,25 @@
       <!-- Logo + Título + Estado en vivo desde Calendario -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-darkcard border border-slate-700/60 flex items-center justify-center shadow-sm shrink-0">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="26" height="26" viewBox="105 110 302 302" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="pGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#0EA5E9"/>
+              <linearGradient id="pGrad" x1="120" y1="120" x2="390" y2="390" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00D2FF"/>
+                <stop offset="50%" stop-color="#3B82F6"/>
                 <stop offset="100%" stop-color="#8B5CF6"/>
               </linearGradient>
             </defs>
-            <path d="M7 4H17C22.5228 4 27 8.47715 27 14C27 19.5228 22.5228 24 17 24H12V29H7V4Z" stroke="url(#pGrad)" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M10 15L17 9.5L24 15" stroke="#38BDF8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="15.2" y="14" width="3.6" height="3.6" rx="0.7" fill="#8B5CF6"/>
+            <g fill="none" stroke="url(#pGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M168 232 V132 H268 C332 132 372 170 372 226 C372 243 368 258 361 271"/>
+              <path d="M168 272 V394 C198 394 218 372 218 338 V314 H270 C302 314 328 302 346 284"/>
+              <path d="M126 266 L186 220 V192 H208 V204 L256 168 L386 268"/>
+            </g>
+            <g fill="url(#pGrad)">
+              <rect x="234" y="226" width="17" height="17" rx="3"/>
+              <rect x="259" y="226" width="17" height="17" rx="3"/>
+              <rect x="234" y="251" width="17" height="17" rx="3"/>
+              <rect x="259" y="251" width="17" height="17" rx="3"/>
+            </g>
           </svg>
         </div>
         <div class="min-w-0">
@@ -81,7 +90,6 @@
             <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none truncate">Potrero de Garay</h1>
             <span id="sync-dot" title="Estado de conexión" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
           </div>
-          <!-- Píldora dinámica vinculada al Calendario -->
           <div id="house-status-pill" onclick="switchTab('calendar')" class="cursor-pointer mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 max-w-full truncate">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
             <span id="house-status-text" class="truncate">Cargando estado...</span>
@@ -115,10 +123,8 @@
 
     <!-- ==================== PESTAÑA 1: CALENDARIO Y ESTADÍAS ==================== -->
     <section id="view-calendar" class="space-y-4">
-      <!-- Recordatorios automáticos de Check-in / Check-out -->
       <div id="checkin-reminders-box" class="hidden space-y-2"></div>
 
-      <!-- Tarjeta del Calendario Mensual -->
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -140,23 +146,19 @@
           </div>
         </div>
 
-        <!-- Leyenda rápida -->
         <div class="flex items-center gap-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-3 px-1">
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/80"></span> Reservado</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500/80"></span> Uso propio</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-emerald-500"></span> Hoy</span>
         </div>
 
-        <!-- Cabecera días semana -->
         <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase text-slate-400 mb-1.5">
           <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
         </div>
 
-        <!-- Grilla días -->
         <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
       </div>
 
-      <!-- Detalle del día seleccionado o Estadía Activa / Próximas -->
       <div class="flex items-center justify-between pt-1">
         <h3 id="bookings-list-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Estadías Activas y Próximas</h3>
         <button id="toggle-past-bookings-btn" onclick="togglePastBookings()" class="text-xs font-bold text-sky-500 hover:underline">Ver historial pasado</button>
@@ -167,7 +169,6 @@
 
     <!-- ==================== PESTAÑA 2: INVENTARIO Y REPONER ==================== -->
     <section id="view-inventory" class="hidden space-y-4">
-      <!-- Switch superior Ambientes vs Lista Reponer -->
       <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-darkcard border border-slate-200 dark:border-slate-800">
         <button id="inv-subtab-rooms" onclick="setInvSubtab('rooms')" class="py-2 rounded-xl text-xs font-extrabold transition bg-white dark:bg-darkelevated text-slate-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
           <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-500"></i>
@@ -182,7 +183,6 @@
 
       <!-- SUBVISTA A: AMBIENTES -->
       <div id="inv-rooms-view" class="space-y-4">
-        <!-- Barra de progreso general -->
         <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-4">
           <div class="flex items-center justify-between text-xs font-bold mb-2">
             <span class="text-slate-500 dark:text-slate-400">Progreso de revisión actual</span>
@@ -191,19 +191,24 @@
           <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-darkbg overflow-hidden">
             <div id="inv-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
-          <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button onclick="resetInventoryChecks()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-darkelevated text-slate-700 dark:text-slate-200 hover:bg-sky-500/15 hover:text-sky-500 flex items-center gap-1.5 transition">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>Reiniciar Check-out</span>
             </button>
-            <button onclick="openRoomModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/10 text-sky-500 border border-sky-500/30 flex items-center gap-1">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Nuevo Ambiente</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openRoomManagerModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-darkelevated text-slate-700 dark:text-slate-200 hover:text-sky-500 flex items-center gap-1 transition">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                <span>Espacios</span>
+              </button>
+              <button onclick="openRoomModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-white flex items-center gap-1 shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Espacio</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Lista de tarjetas por ambiente -->
         <div id="inventory-rooms-container" class="space-y-3"></div>
       </div>
 
@@ -231,7 +236,6 @@
 
     <!-- ==================== PESTAÑA 3: TAREAS Y MANTENIMIENTO ==================== -->
     <section id="view-tasks" class="hidden space-y-4">
-      <!-- Switch Tareas vs Historial de Mantenimiento -->
       <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-darkcard border border-slate-200 dark:border-slate-800">
         <button id="task-subtab-list" onclick="setTaskSubtab('list')" class="py-2 rounded-xl text-xs font-extrabold transition bg-white dark:bg-darkelevated text-slate-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-500"></i>
@@ -245,37 +249,45 @@
 
       <!-- SUBVISTA A: TAREAS -->
       <div id="tasks-list-view" class="space-y-4">
-        <!-- Rutina Pre-Ingreso + Nueva Tarea -->
-        <div class="rounded-2xl bg-gradient-to-r from-sky-500/10 to-indigo-500/10 border border-sky-500/25 p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="zap" class="w-4 h-4"></i>
+        <!-- Rutinas Rápidas Personalizables -->
+        <div class="rounded-2xl bg-gradient-to-r from-sky-500/10 to-indigo-500/10 border border-sky-500/25 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-xs sm:text-sm">Rutinas Rápidas</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Elegí una rutina para cargar sus tareas de una vez</p>
+              </div>
             </div>
-            <div>
-              <h3 class="font-extrabold text-xs sm:text-sm">Rutina Pre-Ingreso</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Cargá todos los pasos antes de recibir huéspedes</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="openTemplateModal()" title="Editar rutina base" class="p-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-              <i data-lucide="settings-2" class="w-4 h-4"></i>
+            <button onclick="openRoutinesModal()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-sky-500 flex items-center gap-1 shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-500"></i>
+              <span>Rutinas</span>
             </button>
-            <button onclick="applyPreCheckinRoutine()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-white shadow-sm">
-              ⚡ Cargar Rutina
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="active-routine-select" onchange="state.selectedRoutineId = this.value" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-sky-500"></select>
+            <button onclick="applySelectedRoutine()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-white shadow-sm shrink-0">
+              ⚡ Cargar
             </button>
           </div>
         </div>
 
-        <!-- Filtros por categoría + Botón Nueva Tarea -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="task-cat-filters"></div>
+        <!-- Filtros por categoría + Botón Gestionar Categorías + Botón Nueva Tarea -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="task-cat-filters"></div>
+          <button onclick="openTaskCatManagerModal()" title="Mover, editar o eliminar categorías" class="p-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-500 shrink-0">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+          </button>
           <button onclick="openTaskModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shrink-0 flex items-center gap-1">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Tarea</span>
           </button>
         </div>
 
-        <div id="tasks-container" class="space-y-2.5"></div>
+        <div id="tasks-container" class="space-y-3"></div>
       </div>
 
       <!-- SUBVISTA B: HISTORIAL DE MANTENIMIENTO POR ÍTEM -->
@@ -297,7 +309,6 @@
 
     <!-- ==================== PESTAÑA 4: FINANZAS DE LA CASA ==================== -->
     <section id="view-finances" class="hidden space-y-4">
-      <!-- Selector de Período -->
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <button onclick="changeFinPeriod(-1)" class="p-1.5 rounded-xl bg-slate-100 dark:bg-darkelevated">
@@ -315,7 +326,6 @@
         </div>
       </div>
 
-      <!-- 3 Tarjetas Bento Superiores -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5">
           <span class="text-[11px] font-bold text-slate-400 block mb-1">Ingresos</span>
@@ -331,7 +341,6 @@
         </div>
       </div>
 
-      <!-- Gráfico de evolución mensual -->
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-4">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Evolución Últimos 6 Meses</h3>
@@ -341,7 +350,6 @@
         </div>
       </div>
 
-      <!-- Botón Registrar Movimiento + Lista -->
       <div class="flex items-center justify-between pt-1">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Movimientos del Período</h3>
         <button onclick="openFinanceModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-white flex items-center gap-1.5 shadow-sm shadow-sky-500/20">
@@ -355,7 +363,7 @@
 
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (4 PESTAÑAS GRANDES) -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-darkcard/95 glass-card border-t border-slate-200 dark:border-slate-800 pb-safe">
     <div class="max-w-3xl mx-auto grid grid-cols-4 h-16 px-2">
       <button onclick="switchTab('calendar')" id="nav-calendar" class="flex flex-col items-center justify-center gap-1 text-sky-500 font-extrabold transition">
@@ -381,7 +389,7 @@
 
   <!-- ==================== MODALES ==================== -->
 
-  <!-- 1. MODAL RESERVA (CREAR / EDITAR + FOTOS ANTES/DESPUÉS) -->
+  <!-- 1. MODAL RESERVA -->
   <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-4">
@@ -444,7 +452,6 @@
                 <span>Saldo total cobrado</span>
               </label>
             </div>
-            <p class="text-[11px] text-slate-400">Al tildar cobros, se sincronizan automáticamente en Finanzas.</p>
           </div>
         </div>
 
@@ -453,7 +460,6 @@
           <textarea id="bk-notes" rows="2" placeholder="Hora de llegada estimada, mascotas, pedidos especiales..." class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs focus:outline-none"></textarea>
         </div>
 
-        <!-- Registro fotográfico Antes / Después -->
         <div class="p-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200/80 dark:border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="camera" class="w-4 h-4 text-sky-500"></i> Fotos de Estado (Antes / Después)</span>
@@ -473,7 +479,7 @@
     </div>
   </div>
 
-  <!-- 2. MODAL MENSAJE DE BIENVENIDA EDITABLE + ARCHIVOS -->
+  <!-- 2. MODAL MENSAJE DE BIENVENIDA -->
   <div id="welcome-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-3">
@@ -491,7 +497,6 @@
           <p class="text-[10px] text-slate-400 mt-1">Variables automáticas: <code class="text-sky-500">{huesped}</code>, <code class="text-sky-500">{checkin}</code>, <code class="text-sky-500">{checkout}</code>, <code class="text-sky-500">{personas}</code></p>
         </div>
 
-        <!-- Selección de archivos / links útiles para adjuntar -->
         <div class="p-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200/80 dark:border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold">Incluir archivos / datos de Info:</span>
@@ -500,7 +505,6 @@
           <div id="welcome-attachments-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
         </div>
 
-        <!-- Vista previa final -->
         <div>
           <span class="text-xs font-bold text-slate-400 block mb-1">Vista previa lista para enviar:</span>
           <pre id="welcome-final-preview" class="whitespace-pre-wrap font-sans text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-slate-800 dark:text-slate-200 max-h-40 overflow-y-auto"></pre>
@@ -531,7 +535,6 @@
         <button onclick="closeModal('info-modal')" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- Formulario agregar info o archivo -->
       <div class="p-3.5 rounded-2xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-800 space-y-2.5 mb-4">
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="infotype-info" onclick="setInfoType('info')" class="py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white">📝 Dato / Contacto / Link</button>
@@ -557,33 +560,57 @@
     </div>
   </div>
 
-  <!-- 4. MODAL NUEVO AMBIENTE / ÍTEM INVENTARIO -->
+  <!-- 4. MODAL NUEVO ESPACIO / AMBIENTE -->
   <div id="room-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5">
-      <h3 class="font-extrabold text-base mb-3">Nuevo Ambiente</h3>
+      <h3 class="font-extrabold text-base mb-3">Nuevo Espacio de la Casa</h3>
       <div class="flex gap-2 mb-4">
         <input id="room-icon" type="text" value="🏠" maxlength="2" class="w-14 text-center text-xl rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 py-2" />
-        <input id="room-name" type="text" placeholder="Ej. Lavadero, Galería..." class="flex-1 px-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+        <input id="room-name" type="text" placeholder="Ej. Lavadero, Galería, Quincho..." class="flex-1 px-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-bold" />
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('room-modal')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">Cancelar</button>
-        <button onclick="saveNewRoom()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white">Crear Ambiente</button>
+        <button onclick="saveNewRoom()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white">Crear Espacio</button>
       </div>
     </div>
   </div>
 
-  <!-- 5. MODAL AGREGAR ÍTEM A AMBIENTE O REPONER -->
+  <!-- 4B. MODAL ADMINISTRAR ESPACIOS (MOVER, MODIFICAR, ELIMINAR) -->
+  <div id="room-manager-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-extrabold text-base">Organizar Espacios</h3>
+          <p class="text-[11px] text-slate-400">Mové, editá el ícono/nombre o eliminá espacios</p>
+        </div>
+        <button onclick="closeModal('room-manager-modal')" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="room-manager-list" class="flex-1 overflow-y-auto space-y-2 mb-3 pr-1"></div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+        <input id="rm-new-icon" type="text" value="🏠" maxlength="2" class="w-12 text-center text-lg rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 py-2" />
+        <input id="rm-new-name" type="text" placeholder="Nuevo espacio..." class="flex-1 px-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+        <button onclick="addRoomFromManager()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MODAL CREAR / EDITAR ÍTEM DE INVENTARIO -->
   <div id="item-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-3">
       <h3 id="item-modal-title" class="font-extrabold text-base">Agregar Ítem</h3>
-      <input id="item-name" type="text" placeholder="Nombre (Ej. Tazas de café, Carbón)" class="w-full px-3 py-2.5 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+      <div>
+        <label class="text-xs font-bold text-slate-400 block mb-1">Nombre del ítem</label>
+        <input id="item-name" type="text" placeholder="Ej. Tazas de café, Carbón, Sábanas" class="w-full px-3 py-2.5 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+      </div>
       <div id="item-qty-wrap">
         <label class="text-xs font-bold text-slate-400 block mb-1">Cantidad esperada en la casa</label>
         <input id="item-qty" type="text" value="1" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm" />
       </div>
-      <div id="item-room-select-wrap" class="hidden">
-        <label class="text-xs font-bold text-slate-400 block mb-1">Ambiente</label>
-        <select id="item-room-select" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm"></select>
+      <div id="item-room-select-wrap">
+        <label class="text-xs font-bold text-slate-400 block mb-1">Espacio / Ambiente</label>
+        <select id="item-room-select" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-semibold"></select>
       </div>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeModal('item-modal')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">Cancelar</button>
@@ -592,20 +619,15 @@
     </div>
   </div>
 
-  <!-- 6. MODAL NUEVA TAREA / EDITAR PLANTILLA PRE-INGRESO -->
+  <!-- 6. MODAL CREAR / EDITAR TAREA -->
   <div id="task-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-3">
-      <h3 class="font-extrabold text-base">Nueva Tarea</h3>
+      <h3 id="task-modal-title" class="font-extrabold text-base">Nueva Tarea</h3>
       <input id="task-title" type="text" placeholder="¿Qué hay que hacer en la casa?" class="w-full px-3 py-2.5 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-sm font-bold" />
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-xs font-bold text-slate-400 block mb-1">Categoría</label>
-          <select id="task-category" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold">
-            <option value="Limpieza">🧹 Limpieza</option>
-            <option value="Mantenimiento">🔧 Mantenimiento</option>
-            <option value="Jardín/Pileta">🌿 Jardín/Pileta</option>
-            <option value="Trámite">📄 Trámite</option>
-          </select>
+          <select id="task-category" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold"></select>
         </div>
         <div>
           <label class="text-xs font-bold text-slate-400 block mb-1">Prioridad</label>
@@ -617,23 +639,72 @@
       </div>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeModal('task-modal')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">Cancelar</button>
-        <button onclick="saveTask()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white">Crear Tarea</button>
+        <button onclick="saveTask()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white">Guardar Tarea</button>
       </div>
     </div>
   </div>
 
-  <!-- 7. MODAL EDITAR RUTINA PRE-INGRESO -->
-  <div id="template-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base">Plantilla Rutina Pre-Ingreso</h3>
-        <button onclick="closeModal('template-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- 6B. MODAL ADMINISTRAR CATEGORÍAS DE TAREAS -->
+  <div id="task-cat-manager-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-extrabold text-base">Categorías de Tareas</h3>
+          <p class="text-[11px] text-slate-400">Mové, editá nombre/emoji o eliminá categorías</p>
+        </div>
+        <button onclick="closeModal('task-cat-manager-modal')" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="flex gap-2">
-        <input id="tpl-new-title" type="text" placeholder="Agregar paso fijo (ej. Revisar gas)" class="flex-1 px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs" />
-        <button onclick="addTemplateTask()" class="px-3 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">+</button>
+
+      <div id="task-cat-manager-list" class="flex-1 overflow-y-auto space-y-2 mb-3 pr-1"></div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+        <input id="tcat-new-emoji" type="text" value="📌" maxlength="2" class="w-12 text-center text-lg rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 py-2" />
+        <input id="tcat-new-name" type="text" placeholder="Nueva categoría..." class="flex-1 px-3 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+        <button onclick="addTaskCategory()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs">Agregar</button>
       </div>
-      <div id="template-tasks-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 7. MODAL GESTIONAR RUTINAS EXTRAS CON NOMBRE PROPIO -->
+  <div id="routines-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-extrabold text-base">Mis Rutinas de Tareas</h3>
+          <p class="text-[11px] text-slate-400">Creá rutinas con el nombre que quieran y editá sus pasos</p>
+        </div>
+        <button onclick="closeModal('routines-modal')" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Crear nueva rutina con nombre personalizado -->
+      <div class="flex gap-2 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <input id="new-routine-name" type="text" placeholder="Nombre nueva rutina (Ej. Post Check-out, Invierno...)" class="flex-1 px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+        <button onclick="createNewRoutine()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-extrabold shrink-0">+ Rutina</button>
+      </div>
+
+      <!-- Selector de rutina a editar -->
+      <div class="flex items-center gap-2 mb-3">
+        <select id="edit-routine-select" onchange="state.editingRoutineId = this.value; renderRoutineEditor();" class="flex-1 px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-extrabold"></select>
+        <button onclick="deleteEditingRoutine()" title="Eliminar esta rutina" class="p-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Renombrar rutina seleccionada -->
+      <div class="mb-3">
+        <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nombre de la rutina</label>
+        <input id="edit-routine-name-input" type="text" onchange="renameEditingRoutine(this.value)" class="w-full px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+      </div>
+
+      <!-- Pasos de la rutina -->
+      <div id="routine-steps-list" class="flex-1 overflow-y-auto space-y-1.5 mb-3 pr-1"></div>
+
+      <!-- Agregar paso a la rutina -->
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-1.5">
+        <input id="routine-new-step-title" type="text" placeholder="Nuevo paso para esta rutina..." class="flex-1 px-3 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs" />
+        <select id="routine-new-step-cat" class="px-2 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold max-w-[115px]"></select>
+        <button onclick="addStepToRoutine()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold">+</button>
+      </div>
     </div>
   </div>
 
@@ -702,6 +773,13 @@
     const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
     const DAYS_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
+    const DEFAULT_TASK_CATEGORIES = [
+      { id: 'cat_limpieza', name: 'Limpieza', emoji: '🧹' },
+      { id: 'cat_mant', name: 'Mantenimiento', emoji: '🔧' },
+      { id: 'cat_jardin', name: 'Jardín/Pileta', emoji: '🌿' },
+      { id: 'cat_tramite', name: 'Trámite', emoji: '📄' }
+    ];
+
     let state = {
       bookings: [],
       rooms: [],
@@ -710,6 +788,23 @@
       maintLogs: [],
       finances: [],
       infoFiles: [],
+      // Configuraciones dinámicas sincronizadas en app_settings
+      taskCategories: [...DEFAULT_TASK_CATEGORIES],
+      taskOrder: [], // array de IDs de tareas en orden
+      itemOrder: [], // array de IDs de ítems de inventario en orden
+      routines: [
+        {
+          id: 'rot_pre_ingreso',
+          name: 'Rutina Pre-Ingreso',
+          steps: [
+            { id: 'st_1', title: 'Prender termotanque y abrir llave de paso', category: 'Mantenimiento' },
+            { id: 'st_2', title: 'Ventilar la casa y revisar heladera', category: 'Limpieza' },
+            { id: 'st_3', title: 'Dejar juegos de sábanas y toallas limpios', category: 'Limpieza' }
+          ]
+        }
+      ],
+      selectedRoutineId: 'rot_pre_ingreso',
+      editingRoutineId: 'rot_pre_ingreso',
       welcomeTemplate: '¡Hola {huesped}! 👋 Qué alegría recibirlos en nuestra casa de Potrero de Garay.\n\n📅 Check-in: {checkin} (a partir de las 14:00 hs)\n📅 Check-out: {checkout} (hasta las 10:00 hs)\n\nCualquier cosa que necesiten durante la estadía nos escriben por acá. ¡Buen viaje!',
       activeTab: 'calendar',
       calDate: new Date(),
@@ -722,8 +817,10 @@
       welcomeSelectedAttachments: [],
       infoType: 'info',
       invSubtab: 'rooms',
-      itemModalMode: 'room', // 'room' or 'restock'
+      itemModalMode: 'create', // 'create', 'edit', 'restock'
+      editingItemId: null,
       itemTargetRoomId: null,
+      editingTaskId: null,
       taskSubtab: 'list',
       taskCatFilter: 'all',
       finDate: new Date(),
@@ -732,7 +829,7 @@
       chartInstance: null
     };
 
-    // ==================== UTILIDADES DE FECHA Y MONEDA ====================
+    // ==================== UTILIDADES ====================
     function toLocalISO(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -754,6 +851,10 @@
 
     function formatMoney(num) {
       return '$' + Math.round(Number(num || 0)).toLocaleString('es-AR');
+    }
+
+    function getCategoryObj(catName) {
+      return state.taskCategories.find(c => c.name === catName) || { name: catName || 'General', emoji: '📌' };
     }
 
     // ==================== TEMA & NAVEGACIÓN ====================
@@ -803,6 +904,42 @@
     }
 
     // ==================== CARGA Y REALTIME SUPABASE ====================
+    async function saveAppSetting(key, valObj) {
+      await sb.from('app_settings').upsert({ id: key, value: valObj });
+    }
+
+    function applySettingsRows(rows) {
+      if (!rows) return;
+      const tplSetting = rows.find(s => s.id === 'welcome_template');
+      if (tplSetting?.value?.text) state.welcomeTemplate = tplSetting.value.text;
+
+      const catSetting = rows.find(s => s.id === 'task_categories');
+      if (Array.isArray(catSetting?.value?.list) && catSetting.value.list.length > 0) {
+        state.taskCategories = catSetting.value.list;
+      }
+
+      const taskOrdSetting = rows.find(s => s.id === 'task_order');
+      if (Array.isArray(taskOrdSetting?.value?.ids)) {
+        state.taskOrder = taskOrdSetting.value.ids;
+      }
+
+      const itemOrdSetting = rows.find(s => s.id === 'item_order');
+      if (Array.isArray(itemOrdSetting?.value?.ids)) {
+        state.itemOrder = itemOrdSetting.value.ids;
+      }
+
+      const routinesSetting = rows.find(s => s.id === 'custom_routines');
+      if (Array.isArray(routinesSetting?.value?.list) && routinesSetting.value.list.length > 0) {
+        state.routines = routinesSetting.value.list;
+        if (!state.routines.some(r => r.id === state.selectedRoutineId)) {
+          state.selectedRoutineId = state.routines[0].id;
+        }
+        if (!state.routines.some(r => r.id === state.editingRoutineId)) {
+          state.editingRoutineId = state.routines[0].id;
+        }
+      }
+    }
+
     async function initApp() {
       const dot = document.getElementById('sync-dot');
       const banner = document.getElementById('db-alert-banner');
@@ -830,9 +967,23 @@
         state.finances = fRes.data || [];
         state.infoFiles = infRes.data || [];
 
-        const tplSetting = (setRes.data || []).find(s => s.id === 'welcome_template');
-        if (tplSetting && tplSetting.value && tplSetting.value.text) {
-          state.welcomeTemplate = tplSetting.value.text;
+        const settingsRows = setRes.data || [];
+        applySettingsRows(settingsRows);
+
+        // Migración automática si había pasos viejos en tasks con is_template=true y aún no existía custom_routines
+        const hasSavedRoutines = settingsRows.some(s => s.id === 'custom_routines');
+        const legacyTemplates = state.tasks.filter(t => t.is_template);
+        if (!hasSavedRoutines && legacyTemplates.length > 0) {
+          state.routines = [{
+            id: 'rot_pre_ingreso',
+            name: 'Rutina Pre-Ingreso',
+            steps: legacyTemplates.map(t => ({
+              id: t.id,
+              title: t.title,
+              category: t.category || state.taskCategories[0]?.name || 'Limpieza'
+            }))
+          }];
+          saveAppSetting('custom_routines', { list: state.routines });
         }
 
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
@@ -881,6 +1032,14 @@
           const { data } = await sb.from('info_files').select('*').order('created_at', { ascending: false });
           if (data) { state.infoFiles = data; renderInfoBadge(); }
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, async () => {
+          const { data } = await sb.from('app_settings').select('*');
+          if (data) {
+            applySettingsRows(data);
+            renderInventory();
+            renderTasks();
+          }
+        })
         .subscribe();
     }
 
@@ -895,15 +1054,13 @@
       lucide.createIcons();
     }
 
-    // ==================== ESTADO DE LA CASA EN BARRA SUPERIOR (VINCULADO AL CALENDARIO) ====================
+    // ==================== ESTADO DE LA CASA EN BARRA SUPERIOR ====================
     function updateHouseStatusBar() {
       const todayISO = toLocalISO(new Date());
       const pill = document.getElementById('house-status-pill');
       const txt = document.getElementById('house-status-text');
 
-      // Buscar si hoy está dentro de una estadía (check_in <= hoy < check_out)
       const active = state.bookings.find(b => b.check_in <= todayISO && todayISO < b.check_out);
-      // Buscar si hoy justo hacen check-out
       const checkingOutToday = state.bookings.find(b => b.check_out === todayISO);
 
       if (active) {
@@ -959,7 +1116,7 @@
       document.getElementById('cal-month-label').textContent = `${MONTHS_ES[month]} ${year}`;
 
       const firstDay = new Date(year, month, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+      const startOffset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const todayISO = toLocalISO(new Date());
 
@@ -997,7 +1154,6 @@
       }
       document.getElementById('cal-grid').innerHTML = gridHtml;
 
-      // Recordatorios Check-in / Check-out (Hoy o Mañana)
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const tomorrowISO = toLocalISO(tomorrow);
@@ -1030,7 +1186,6 @@
       remBox.innerHTML = remHtml;
       remBox.classList.toggle('hidden', !remHtml);
 
-      // Listado de reservas
       let listToRender = [];
       const titleEl = document.getElementById('bookings-list-title');
 
@@ -1235,7 +1390,6 @@
       closeModal('booking-modal');
       await sb.from('bookings').upsert(payload);
 
-      // Sincronización automática con Finanzas
       if (state.bookingType === 'reserved') {
         const depTxId = `tx_dep_${id}`;
         const balTxId = `tx_bal_${id}`;
@@ -1289,7 +1443,7 @@
       a.click();
     }
 
-    // ==================== MENSAJE DE BIENVENIDA + ARCHIVOS ====================
+    // ==================== MENSAJE DE BIENVENIDA + INFO ====================
     function openWelcomeModal(bookingId) {
       state.welcomeBookingId = bookingId;
       document.getElementById('welcome-template-input').value = state.welcomeTemplate;
@@ -1348,7 +1502,7 @@
     async function saveWelcomeTemplate() {
       const text = document.getElementById('welcome-template-input').value;
       state.welcomeTemplate = text;
-      await sb.from('app_settings').upsert({ id: 'welcome_template', value: { text } });
+      await saveAppSetting('welcome_template', { text });
       alert('Plantilla guardada.');
     }
 
@@ -1365,7 +1519,6 @@
       window.open(url, '_blank');
     }
 
-    // ==================== INFO & ARCHIVOS ÚTILES ====================
     function renderInfoBadge() {
       const badge = document.getElementById('info-count-badge');
       badge.textContent = state.infoFiles.length;
@@ -1455,7 +1608,16 @@
       renderInfoBadge();
     }
 
-    // ==================== PESTAÑA 2: INVENTARIO Y REPONER ====================
+    // ==================== PESTAÑA 2: INVENTARIO (ESPACIOS E ÍTEMS EDITABLES/MOVIBLES) ====================
+    function getSortedItems() {
+      const orderMap = new Map(state.itemOrder.map((id, idx) => [id, idx]));
+      return [...state.items].sort((a, b) => {
+        const idxA = orderMap.has(a.id) ? orderMap.get(a.id) : 99999;
+        const idxB = orderMap.has(b.id) ? orderMap.get(b.id) : 99999;
+        return idxA - idxB;
+      });
+    }
+
     function setInvSubtab(sub) {
       state.invSubtab = sub;
       document.getElementById('inv-rooms-view').classList.toggle('hidden', sub !== 'rooms');
@@ -1470,63 +1632,83 @@
     }
 
     function renderInventory() {
-      const totalItems = state.items.length;
-      const checkedItems = state.items.filter(i => i.checked).length;
+      const sortedItems = getSortedItems();
+      const totalItems = sortedItems.length;
+      const checkedItems = sortedItems.filter(i => i.checked).length;
       const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
 
       document.getElementById('inv-progress-text').textContent = `${checkedItems} / ${totalItems} (${pct}%)`;
       document.getElementById('inv-progress-bar').style.width = `${pct}%`;
 
-      const restockItems = state.items.filter(i => i.needs_restock);
+      const restockItems = sortedItems.filter(i => i.needs_restock);
       document.getElementById('restock-badge').textContent = restockItems.length;
       document.getElementById('nav-restock-dot').classList.toggle('hidden', restockItems.length === 0);
 
-      // Render Ambientes
       const roomsContainer = document.getElementById('inventory-rooms-container');
-      roomsContainer.innerHTML = state.rooms.map(room => {
-        const roomItems = state.items.filter(i => i.room_id === room.id);
-        const roomChecked = roomItems.filter(i => i.checked).length;
-        const allOk = roomItems.length > 0 && roomChecked === roomItems.length;
+      if (state.rooms.length === 0) {
+        roomsContainer.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay espacios creados. Tocá "+ Espacio" para agregar Cocina, Quincho, Dormitorio, etc.</div>`;
+      } else {
+        roomsContainer.innerHTML = state.rooms.map(room => {
+          const roomItems = sortedItems.filter(i => i.room_id === room.id);
+          const roomChecked = roomItems.filter(i => i.checked).length;
+          const allOk = roomItems.length > 0 && roomChecked === roomItems.length;
 
-        return `
-          <div class="rounded-2xl bg-white dark:bg-darkcard border ${allOk ? 'border-emerald-500/40' : 'border-slate-200/90 dark:border-slate-800'} p-4">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">${room.icon}</span>
-                <h3 class="font-extrabold text-sm">${room.name}</h3>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${allOk ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-100 dark:bg-darkelevated text-slate-400'}">${roomChecked}/${roomItems.length}</span>
-              </div>
-              <button onclick="openAddRoomItemModal('${room.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-darkelevated text-xs font-bold text-sky-500 hover:bg-sky-500/15">+ Ítem</button>
-            </div>
-
-            <div class="space-y-2">
-              ${roomItems.map(item => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-lightbg/80 dark:bg-darkbg/70 border ${item.needs_restock ? 'border-amber-500/40' : 'border-transparent'}">
-                  <button onclick="toggleItemCheck('${item.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
-                    <span class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${item.checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400 dark:border-slate-600'}">
-                      ${item.checked ? '✓' : ''}
-                    </span>
-                    <div class="min-w-0">
-                      <span class="text-xs font-bold block truncate ${item.checked ? 'line-through text-slate-400' : ''}">${item.name}</span>
-                      <span class="text-[10px] text-slate-400">Cant. esperada: ${item.expected_qty}</span>
-                    </div>
-                  </button>
-
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="toggleItemRestock('${item.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
-                      item.needs_restock
-                        ? 'bg-amber-500 text-white border-amber-500'
-                        : 'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
-                    }">
-                      ⚠️ Reponer
-                    </button>
-                    <button onclick="deleteInventoryItem('${item.id}')" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                  </div>
+          return `
+            <div class="rounded-2xl bg-white dark:bg-darkcard border ${allOk ? 'border-emerald-500/40' : 'border-slate-200/90 dark:border-slate-800'} p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg">${room.icon}</span>
+                  <h3 class="font-extrabold text-sm truncate">${room.name}</h3>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${allOk ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-100 dark:bg-darkelevated text-slate-400'}">${roomChecked}/${roomItems.length}</span>
                 </div>
-              `).join('')}
-            </div>
-          </div>`;
-      }).join('');
+                <button onclick="openAddRoomItemModal('${room.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-darkelevated text-xs font-bold text-sky-500 hover:bg-sky-500/15 shrink-0">+ Ítem</button>
+              </div>
+
+              <div class="space-y-2">
+                ${roomItems.length === 0 ? `<p class="text-[11px] text-slate-400 py-2 text-center">Sin ítems en este espacio todavía.</p>` : ''}
+                ${roomItems.map((item, idx) => `
+                  <div class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl bg-lightbg/80 dark:bg-darkbg/70 border ${item.needs_restock ? 'border-amber-500/40' : 'border-transparent'}">
+                    <!-- Flechas mover ítem dentro del espacio -->
+                    <div class="flex flex-col shrink-0">
+                      <button onclick="moveInventoryItem('${item.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25">
+                        <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="moveInventoryItem('${item.id}', 1)" ${idx === roomItems.length - 1 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+
+                    <button onclick="toggleItemCheck('${item.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                      <span class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${item.checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400 dark:border-slate-600'}">
+                        ${item.checked ? '✓' : ''}
+                      </span>
+                      <div class="min-w-0">
+                        <span class="text-xs font-bold block truncate ${item.checked ? 'line-through text-slate-400' : ''}">${item.name}</span>
+                        <span class="text-[10px] text-slate-400">Cant. esperada: ${item.expected_qty}</span>
+                      </div>
+                    </button>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="toggleItemRestock('${item.id}')" title="Marcar para reponer" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
+                        item.needs_restock
+                          ? 'bg-amber-500 text-white border-amber-500'
+                          : 'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
+                      }">
+                        ⚠️
+                      </button>
+                      <button onclick="openEditItemModal('${item.id}')" title="Editar o mover de espacio" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-500">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteInventoryItem('${item.id}')" title="Eliminar ítem" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`;
+        }).join('');
+      }
 
       // Render Lista Reponer
       const restockContainer = document.getElementById('restock-items-container');
@@ -1549,6 +1731,27 @@
         }).join('');
       }
       lucide.createIcons();
+    }
+
+    async function moveInventoryItem(itemId, direction) {
+      const sorted = getSortedItems();
+      const targetItem = sorted.find(i => i.id === itemId);
+      if (!targetItem) return;
+
+      const roomItems = sorted.filter(i => i.room_id === targetItem.room_id);
+      const localIdx = roomItems.findIndex(i => i.id === itemId);
+      const swapIdx = localIdx + direction;
+      if (swapIdx < 0 || swapIdx >= roomItems.length) return;
+
+      const neighborId = roomItems[swapIdx].id;
+      const fullIds = sorted.map(i => i.id);
+      const posA = fullIds.indexOf(itemId);
+      const posB = fullIds.indexOf(neighborId);
+
+      [fullIds[posA], fullIds[posB]] = [fullIds[posB], fullIds[posA]];
+      state.itemOrder = fullIds;
+      renderInventory();
+      await saveAppSetting('item_order', { ids: state.itemOrder });
     }
 
     async function toggleItemCheck(id) {
@@ -1582,6 +1785,7 @@
       await sb.from('inventory_items').update({ checked: false }).neq('id', '');
     }
 
+    // Gestión de Espacios (Crear, Mover, Modificar, Eliminar)
     function openRoomModal() {
       document.getElementById('room-name').value = '';
       document.getElementById('room-modal').classList.remove('hidden');
@@ -1598,50 +1802,159 @@
       await sb.from('inventory_rooms').insert(newRoom);
     }
 
+    function openRoomManagerModal() {
+      renderRoomManagerList();
+      document.getElementById('room-manager-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderRoomManagerList() {
+      const listEl = document.getElementById('room-manager-list');
+      listEl.innerHTML = state.rooms.map((r, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-col">
+            <button onclick="moveRoom(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+            <button onclick="moveRoom(${idx}, 1)" ${idx === state.rooms.length - 1 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <input type="text" value="${r.icon}" maxlength="2" onchange="updateRoomField('${r.id}', 'icon', this.value)" class="w-10 text-center text-base py-1 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700" />
+          <input type="text" value="${r.name}" onchange="updateRoomField('${r.id}', 'name', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          <button onclick="deleteRoom('${r.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function moveRoom(idx, dir) {
+      const swap = idx + dir;
+      if (swap < 0 || swap >= state.rooms.length) return;
+      [state.rooms[idx], state.rooms[swap]] = [state.rooms[swap], state.rooms[idx]];
+      state.rooms.forEach((r, i) => r.sort_order = i + 1);
+      renderRoomManagerList();
+      renderInventory();
+      await Promise.all(state.rooms.map(r => sb.from('inventory_rooms').update({ sort_order: r.sort_order }).eq('id', r.id)));
+    }
+
+    async function updateRoomField(id, field, val) {
+      const room = state.rooms.find(r => r.id === id);
+      if (!room || !val.trim()) return;
+      room[field] = val.trim();
+      renderInventory();
+      await sb.from('inventory_rooms').update({ [field]: room[field] }).eq('id', id);
+    }
+
+    async function addRoomFromManager() {
+      const name = document.getElementById('rm-new-name').value.trim();
+      const icon = document.getElementById('rm-new-icon').value.trim() || '🏠';
+      if (!name) return;
+      const newRoom = { id: 'r_' + Date.now(), name, icon, sort_order: state.rooms.length + 1 };
+      state.rooms.push(newRoom);
+      document.getElementById('rm-new-name').value = '';
+      renderRoomManagerList();
+      renderInventory();
+      await sb.from('inventory_rooms').insert(newRoom);
+    }
+
+    async function deleteRoom(id) {
+      const count = state.items.filter(i => i.room_id === id).length;
+      const msg = count > 0
+        ? `¿Eliminar este espacio y sus ${count} ítems adentro?`
+        : '¿Eliminar este espacio?';
+      if (!confirm(msg)) return;
+      state.rooms = state.rooms.filter(r => r.id !== id);
+      state.items = state.items.filter(i => i.room_id !== id);
+      renderRoomManagerList();
+      renderInventory();
+      await sb.from('inventory_items').delete().eq('room_id', id);
+      await sb.from('inventory_rooms').delete().eq('id', id);
+    }
+
+    // Crear / Editar Ítem de Inventario
+    function populateRoomSelect(selectedId) {
+      document.getElementById('item-room-select').innerHTML = state.rooms.map(r =>
+        `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.icon} ${r.name}</option>`
+      ).join('');
+    }
+
     function openAddRoomItemModal(roomId) {
-      state.itemModalMode = 'room';
+      state.itemModalMode = 'create';
+      state.editingItemId = null;
       state.itemTargetRoomId = roomId;
       document.getElementById('item-modal-title').textContent = 'Nuevo Ítem de Inventario';
       document.getElementById('item-name').value = '';
       document.getElementById('item-qty').value = '1';
       document.getElementById('item-qty-wrap').classList.remove('hidden');
-      document.getElementById('item-room-select-wrap').classList.add('hidden');
+      populateRoomSelect(roomId);
+      document.getElementById('item-modal').classList.remove('hidden');
+    }
+
+    function openEditItemModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      state.itemModalMode = 'edit';
+      state.editingItemId = itemId;
+      document.getElementById('item-modal-title').textContent = 'Modificar / Mover Ítem';
+      document.getElementById('item-name').value = item.name;
+      document.getElementById('item-qty').value = item.expected_qty || '1';
+      document.getElementById('item-qty-wrap').classList.remove('hidden');
+      populateRoomSelect(item.room_id);
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
     function openQuickRestockModal() {
       state.itemModalMode = 'restock';
+      state.editingItemId = null;
       document.getElementById('item-modal-title').textContent = 'Agregar a Lista Reponer';
       document.getElementById('item-name').value = '';
       document.getElementById('item-qty-wrap').classList.add('hidden');
-      document.getElementById('item-room-select-wrap').classList.remove('hidden');
-      document.getElementById('item-room-select').innerHTML = state.rooms.map(r => `<option value="${r.id}">${r.icon} ${r.name}</option>`).join('');
+      populateRoomSelect(state.rooms[0]?.id || '');
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
     async function saveInventoryItem() {
       const name = document.getElementById('item-name').value.trim();
       if (!name) return;
-      const roomId = state.itemModalMode === 'room' ? state.itemTargetRoomId : document.getElementById('item-room-select').value;
-      const newItem = {
-        id: 'i_' + Date.now(),
-        room_id: roomId,
-        name,
-        expected_qty: document.getElementById('item-qty').value.trim() || '1',
-        checked: false,
-        needs_restock: state.itemModalMode === 'restock'
-      };
-      state.items.push(newItem);
-      closeModal('item-modal');
-      renderInventory();
-      await sb.from('inventory_items').insert(newItem);
+      const roomId = document.getElementById('item-room-select').value;
+      const expectedQty = document.getElementById('item-qty').value.trim() || '1';
+
+      if (state.itemModalMode === 'edit' && state.editingItemId) {
+        const item = state.items.find(i => i.id === state.editingItemId);
+        if (item) {
+          item.name = name;
+          item.expected_qty = expectedQty;
+          item.room_id = roomId;
+        }
+        closeModal('item-modal');
+        renderInventory();
+        await sb.from('inventory_items').update({
+          name,
+          expected_qty: expectedQty,
+          room_id: roomId
+        }).eq('id', state.editingItemId);
+      } else {
+        const newItem = {
+          id: 'i_' + Date.now(),
+          room_id: roomId,
+          name,
+          expected_qty: expectedQty,
+          checked: false,
+          needs_restock: state.itemModalMode === 'restock'
+        };
+        state.items.push(newItem);
+        state.itemOrder.push(newItem.id);
+        closeModal('item-modal');
+        renderInventory();
+        await sb.from('inventory_items').insert(newItem);
+        await saveAppSetting('item_order', { ids: state.itemOrder });
+      }
     }
 
     async function deleteInventoryItem(id) {
       if (!confirm('¿Eliminar este ítem del inventario?')) return;
       state.items = state.items.filter(i => i.id !== id);
+      state.itemOrder = state.itemOrder.filter(x => x !== id);
       renderInventory();
       await sb.from('inventory_items').delete().eq('id', id);
+      await saveAppSetting('item_order', { ids: state.itemOrder });
     }
 
     function copyRestockList() {
@@ -1652,7 +1965,18 @@
       alert('Lista de compras copiada.');
     }
 
-    // ==================== PESTAÑA 3: TAREAS Y MANTENIMIENTO ====================
+    // ==================== PESTAÑA 3: TAREAS, CATEGORÍAS Y RUTINAS EXTRAS ====================
+    function getSortedTasks() {
+      const orderMap = new Map(state.taskOrder.map((id, idx) => [id, idx]));
+      return [...state.tasks]
+        .filter(t => !t.is_template)
+        .sort((a, b) => {
+          const idxA = orderMap.has(a.id) ? orderMap.get(a.id) : 99999;
+          const idxB = orderMap.has(b.id) ? orderMap.get(b.id) : 99999;
+          return idxA - idxB;
+        });
+    }
+
     function setTaskSubtab(sub) {
       state.taskSubtab = sub;
       document.getElementById('tasks-list-view').classList.toggle('hidden', sub !== 'list');
@@ -1666,65 +1990,197 @@
     }
 
     function renderTasks() {
-      const cats = ['all', 'Limpieza', 'Mantenimiento', 'Jardín/Pileta', 'Trámite'];
-      document.getElementById('task-cat-filters').innerHTML = cats.map(c => `
-        <button onclick="state.taskCatFilter='${c}'; renderTasks();" class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
-          state.taskCatFilter === c
+      // 1. Selector de rutinas rápidas
+      const rotSelect = document.getElementById('active-routine-select');
+      if (rotSelect) {
+        rotSelect.innerHTML = state.routines.map(r =>
+          `<option value="${r.id}" ${r.id === state.selectedRoutineId ? 'selected' : ''}>${r.name} (${r.steps.length} pasos)</option>`
+        ).join('');
+      }
+
+      // 2. Filtros por categoría
+      const filterPills = [
+        `<button onclick="state.taskCatFilter='all'; renderTasks();" class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
+          state.taskCatFilter === 'all'
             ? 'bg-sky-500 text-white border-sky-500'
             : 'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-800 text-slate-500'
-        }">${c === 'all' ? 'Todas' : c}</button>`).join('');
+        }">Todas</button>`,
+        ...state.taskCategories.map(c => `
+          <button onclick="state.taskCatFilter='${c.name.replace(/'/g, "\\'")}'; renderTasks();" class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition flex items-center gap-1 ${
+            state.taskCatFilter === c.name
+              ? 'bg-sky-500 text-white border-sky-500'
+              : 'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-800 text-slate-500'
+          }"><span>${c.emoji}</span><span>${c.name}</span></button>`)
+      ];
+      document.getElementById('task-cat-filters').innerHTML = filterPills.join('');
 
-      const activeTasks = state.tasks.filter(t => !t.is_template);
-      const pendingCount = activeTasks.filter(t => !t.done).length;
+      const allTasks = getSortedTasks();
+      const pendingCount = allTasks.filter(t => !t.done).length;
       document.getElementById('nav-tasks-dot').classList.toggle('hidden', pendingCount === 0);
 
-      const filtered = activeTasks.filter(t => state.taskCatFilter === 'all' || t.category === state.taskCatFilter);
-      const sorted = [...filtered].sort((a, b) => Number(a.done) - Number(b.done));
-
       const container = document.getElementById('tasks-container');
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay tareas pendientes en esta categoría.</div>`;
+
+      // Agrupar por categoría respetando el orden definido en state.taskCategories
+      const catsToShow = state.taskCatFilter === 'all'
+        ? state.taskCategories
+        : state.taskCategories.filter(c => c.name === state.taskCatFilter);
+
+      // Incluir tareas que pudieran tener una categoría huérfana si el filtro es 'all'
+      const knownCatNames = new Set(state.taskCategories.map(c => c.name));
+      const orphanTasks = state.taskCatFilter === 'all'
+        ? allTasks.filter(t => !knownCatNames.has(t.category))
+        : [];
+
+      let html = '';
+
+      catsToShow.forEach(cat => {
+        const catTasks = allTasks.filter(t => t.category === cat.name);
+        if (state.taskCatFilter === 'all' && catTasks.length === 0) return;
+
+        html += renderCategoryTaskGroup(cat.emoji, cat.name, catTasks);
+      });
+
+      if (orphanTasks.length > 0) {
+        html += renderCategoryTaskGroup('📌', 'Otras', orphanTasks);
+      }
+
+      if (!html) {
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay tareas en esta vista. Tocá "+ Tarea" o cargá una rutina arriba.</div>`;
       } else {
-        container.innerHTML = sorted.map(t => `
-          <div class="rounded-2xl bg-white dark:bg-darkcard border ${t.priority === 'high' && !t.done ? 'border-rose-500/40' : 'border-slate-200/90 dark:border-slate-800'} p-3.5 flex items-center justify-between gap-2">
-            <button onclick="toggleTaskDone('${t.id}')" class="flex items-center gap-3 flex-1 text-left min-w-0">
-              <span class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400 dark:border-slate-600'}">
-                ${t.done ? '✓' : ''}
-              </span>
-              <div class="min-w-0">
-                <span class="text-xs sm:text-sm font-bold block truncate ${t.done ? 'line-through text-slate-400' : ''}">${t.title}</span>
-                <div class="flex items-center gap-1.5 mt-0.5">
-                  <span class="text-[10px] font-bold px-2 py-0.2 rounded-md bg-slate-100 dark:bg-darkelevated text-slate-500 dark:text-slate-400">${t.category}</span>
-                  ${t.priority === 'high' && !t.done ? `<span class="text-[10px] font-bold text-rose-500">🔥 Urgente</span>` : ''}
-                </div>
-              </div>
-            </button>
-            <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>`).join('');
+        container.innerHTML = html;
       }
       lucide.createIcons();
     }
 
+    function renderCategoryTaskGroup(emoji, catName, catTasks) {
+      const sorted = [...catTasks].sort((a, b) => Number(a.done) - Number(b.done));
+      return `
+        <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between px-1 pb-1 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <span>${emoji}</span>
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">${catName}</h4>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">${sorted.filter(t => !t.done).length} pend.</span>
+          </div>
+
+          <div class="space-y-2">
+            ${sorted.map((t, idx) => `
+              <div class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl bg-lightbg/80 dark:bg-darkbg/70 border ${t.priority === 'high' && !t.done ? 'border-rose-500/40' : 'border-transparent'}">
+                <!-- Mover tarea dentro de su categoría -->
+                <div class="flex flex-col shrink-0">
+                  <button onclick="moveTaskInCategory('${t.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25">
+                    <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button onclick="moveTaskInCategory('${t.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25">
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <button onclick="toggleTaskDone('${t.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                  <span class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400 dark:border-slate-600'}">
+                    ${t.done ? '✓' : ''}
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-xs sm:text-sm font-bold block truncate ${t.done ? 'line-through text-slate-400' : ''}">${t.title}</span>
+                    ${t.priority === 'high' && !t.done ? `<span class="text-[10px] font-bold text-rose-500">🔥 Urgente</span>` : ''}
+                  </div>
+                </button>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openEditTaskModal('${t.id}')" title="Editar tarea" class="p-1.5 text-slate-400 hover:text-sky-500"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="deleteTask('${t.id}')" title="Eliminar tarea" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    async function moveTaskInCategory(taskId, direction) {
+      const allSorted = getSortedTasks();
+      const target = allSorted.find(t => t.id === taskId);
+      if (!target) return;
+
+      const sameCat = allSorted
+        .filter(t => t.category === target.category)
+        .sort((a, b) => Number(a.done) - Number(b.done));
+
+      const localIdx = sameCat.findIndex(t => t.id === taskId);
+      const swapIdx = localIdx + direction;
+      if (swapIdx < 0 || swapIdx >= sameCat.length) return;
+
+      const neighborId = sameCat[swapIdx].id;
+      const fullIds = allSorted.map(t => t.id);
+      const posA = fullIds.indexOf(taskId);
+      const posB = fullIds.indexOf(neighborId);
+
+      [fullIds[posA], fullIds[posB]] = [fullIds[posB], fullIds[posA]];
+      state.taskOrder = fullIds;
+      renderTasks();
+      await saveAppSetting('task_order', { ids: state.taskOrder });
+    }
+
+    function populateTaskCategorySelect(selectId, selectedName = '') {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = state.taskCategories.map(c =>
+        `<option value="${c.name}" ${c.name === selectedName ? 'selected' : ''}>${c.emoji} ${c.name}</option>`
+      ).join('');
+    }
+
     function openTaskModal() {
+      state.editingTaskId = null;
+      document.getElementById('task-modal-title').textContent = 'Nueva Tarea';
       document.getElementById('task-title').value = '';
+      const defaultCat = state.taskCatFilter !== 'all' ? state.taskCatFilter : (state.taskCategories[0]?.name || 'Limpieza');
+      populateTaskCategorySelect('task-category', defaultCat);
+      document.getElementById('task-priority').value = 'normal';
+      document.getElementById('task-modal').classList.remove('hidden');
+    }
+
+    function openEditTaskModal(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      state.editingTaskId = id;
+      document.getElementById('task-modal-title').textContent = 'Editar Tarea';
+      document.getElementById('task-title').value = t.title;
+      populateTaskCategorySelect('task-category', t.category);
+      document.getElementById('task-priority').value = t.priority || 'normal';
       document.getElementById('task-modal').classList.remove('hidden');
     }
 
     async function saveTask() {
       const title = document.getElementById('task-title').value.trim();
       if (!title) return;
-      const newTask = {
-        id: 't_' + Date.now(),
-        title,
-        category: document.getElementById('task-category').value,
-        priority: document.getElementById('task-priority').value,
-        done: false,
-        is_template: false
-      };
-      state.tasks.unshift(newTask);
-      closeModal('task-modal');
-      renderTasks();
-      await sb.from('tasks').insert(newTask);
+      const category = document.getElementById('task-category').value;
+      const priority = document.getElementById('task-priority').value;
+
+      if (state.editingTaskId) {
+        const t = state.tasks.find(x => x.id === state.editingTaskId);
+        if (t) {
+          t.title = title;
+          t.category = category;
+          t.priority = priority;
+        }
+        closeModal('task-modal');
+        renderTasks();
+        await sb.from('tasks').update({ title, category, priority }).eq('id', state.editingTaskId);
+      } else {
+        const newTask = {
+          id: 't_' + Date.now(),
+          title,
+          category,
+          priority,
+          done: false,
+          is_template: false
+        };
+        state.tasks.unshift(newTask);
+        state.taskOrder.unshift(newTask.id);
+        closeModal('task-modal');
+        renderTasks();
+        await sb.from('tasks').insert(newTask);
+        await saveAppSetting('task_order', { ids: state.taskOrder });
+      }
     }
 
     async function toggleTaskDone(id) {
@@ -1737,57 +2193,224 @@
 
     async function deleteTask(id) {
       state.tasks = state.tasks.filter(x => x.id !== id);
+      state.taskOrder = state.taskOrder.filter(x => x !== id);
       renderTasks();
       await sb.from('tasks').delete().eq('id', id);
+      await saveAppSetting('task_order', { ids: state.taskOrder });
     }
 
-    async function applyPreCheckinRoutine() {
-      const templates = state.tasks.filter(t => t.is_template);
-      if (templates.length === 0) return alert('No hay pasos en la rutina base.');
-      const newRows = templates.map((tpl, idx) => ({
-        id: `t_pre_${Date.now()}_${idx}`,
-        title: tpl.title,
-        category: tpl.category || 'Limpieza',
+    // Gestión de Categorías de Tareas (Mover, Modificar, Eliminar)
+    function openTaskCatManagerModal() {
+      renderTaskCatManagerList();
+      document.getElementById('task-cat-manager-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderTaskCatManagerList() {
+      const listEl = document.getElementById('task-cat-manager-list');
+      listEl.innerHTML = state.taskCategories.map((c, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-col">
+            <button onclick="moveTaskCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+            <button onclick="moveTaskCategory(${idx}, 1)" ${idx === state.taskCategories.length - 1 ? 'disabled' : ''} class="p-0.5 text-slate-400 hover:text-sky-500 disabled:opacity-25"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <input type="text" value="${c.emoji}" maxlength="2" onchange="updateTaskCategory('${c.id}', 'emoji', this.value)" class="w-10 text-center text-base py-1 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700" />
+          <input type="text" value="${c.name}" onchange="updateTaskCategory('${c.id}', 'name', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          <button onclick="deleteTaskCategory('${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function moveTaskCategory(idx, dir) {
+      const swap = idx + dir;
+      if (swap < 0 || swap >= state.taskCategories.length) return;
+      [state.taskCategories[idx], state.taskCategories[swap]] = [state.taskCategories[swap], state.taskCategories[idx]];
+      renderTaskCatManagerList();
+      renderTasks();
+      await saveAppSetting('task_categories', { list: state.taskCategories });
+    }
+
+    async function updateTaskCategory(id, field, val) {
+      const cat = state.taskCategories.find(c => c.id === id);
+      const trimmed = val.trim();
+      if (!cat || !trimmed) return;
+
+      if (field === 'name' && cat.name !== trimmed) {
+        const oldName = cat.name;
+        cat.name = trimmed;
+        if (state.taskCatFilter === oldName) state.taskCatFilter = trimmed;
+        // Actualizar tareas existentes con ese nombre de categoría
+        state.tasks.forEach(t => { if (t.category === oldName) t.category = trimmed; });
+        state.routines.forEach(r => r.steps.forEach(s => { if (s.category === oldName) s.category = trimmed; }));
+        await sb.from('tasks').update({ category: trimmed }).eq('category', oldName);
+        await saveAppSetting('custom_routines', { list: state.routines });
+      } else {
+        cat[field] = trimmed;
+      }
+
+      renderTaskCatManagerList();
+      renderTasks();
+      await saveAppSetting('task_categories', { list: state.taskCategories });
+    }
+
+    async function addTaskCategory() {
+      const name = document.getElementById('tcat-new-name').value.trim();
+      const emoji = document.getElementById('tcat-new-emoji').value.trim() || '📌';
+      if (!name) return;
+      if (state.taskCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        return alert('Ya existe una categoría con ese nombre.');
+      }
+      state.taskCategories.push({ id: 'cat_' + Date.now(), name, emoji });
+      document.getElementById('tcat-new-name').value = '';
+      renderTaskCatManagerList();
+      renderTasks();
+      await saveAppSetting('task_categories', { list: state.taskCategories });
+    }
+
+    async function deleteTaskCategory(id) {
+      if (state.taskCategories.length <= 1) return alert('Debe quedar al menos una categoría.');
+      const cat = state.taskCategories.find(c => c.id === id);
+      if (!cat) return;
+      if (!confirm(`¿Eliminar la categoría "${cat.name}"? Las tareas adentro pasarán a la primera categoría disponible.`)) return;
+
+      state.taskCategories = state.taskCategories.filter(c => c.id !== id);
+      const fallbackName = state.taskCategories[0].name;
+      if (state.taskCatFilter === cat.name) state.taskCatFilter = 'all';
+
+      state.tasks.forEach(t => { if (t.category === cat.name) t.category = fallbackName; });
+      renderTaskCatManagerList();
+      renderTasks();
+      await sb.from('tasks').update({ category: fallbackName }).eq('category', cat.name);
+      await saveAppSetting('task_categories', { list: state.taskCategories });
+    }
+
+    // ==================== RUTINAS EXTRAS CON NOMBRE PROPIO ====================
+    async function applySelectedRoutine() {
+      const routine = state.routines.find(r => r.id === state.selectedRoutineId);
+      if (!routine || routine.steps.length === 0) {
+        return alert('Esta rutina no tiene pasos cargados todavía. Tocá "Rutinas" para agregarle.');
+      }
+      const newRows = routine.steps.map((st, idx) => ({
+        id: `t_rot_${Date.now()}_${idx}`,
+        title: st.title,
+        category: st.category || state.taskCategories[0]?.name || 'Limpieza',
         priority: 'normal',
         done: false,
         is_template: false
       }));
       state.tasks = [...newRows, ...state.tasks];
+      state.taskOrder = [...newRows.map(r => r.id), ...state.taskOrder];
       renderTasks();
       await sb.from('tasks').insert(newRows);
+      await saveAppSetting('task_order', { ids: state.taskOrder });
     }
 
-    function openTemplateModal() {
-      renderTemplateList();
-      document.getElementById('template-modal').classList.remove('hidden');
+    function openRoutinesModal() {
+      if (!state.routines.some(r => r.id === state.editingRoutineId)) {
+        state.editingRoutineId = state.routines[0]?.id;
+      }
+      renderRoutineEditor();
+      document.getElementById('routines-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    function renderTemplateList() {
-      const templates = state.tasks.filter(t => t.is_template);
-      document.getElementById('template-tasks-list').innerHTML = templates.map(t => `
-        <div class="flex items-center justify-between p-2 rounded-xl bg-lightbg dark:bg-darkbg text-xs">
-          <span class="font-semibold">${t.title}</span>
-          <button onclick="deleteTemplateTask('${t.id}')" class="text-rose-500 font-bold px-2">✕</button>
-        </div>`).join('');
+    function renderRoutineEditor() {
+      const sel = document.getElementById('edit-routine-select');
+      sel.innerHTML = state.routines.map(r =>
+        `<option value="${r.id}" ${r.id === state.editingRoutineId ? 'selected' : ''}>${r.name}</option>`
+      ).join('');
+
+      const routine = state.routines.find(r => r.id === state.editingRoutineId);
+      if (!routine) return;
+
+      document.getElementById('edit-routine-name-input').value = routine.name;
+      populateTaskCategorySelect('routine-new-step-cat');
+
+      const stepsEl = document.getElementById('routine-steps-list');
+      if (routine.steps.length === 0) {
+        stepsEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Agregá pasos abajo para armar esta rutina.</p>`;
+      } else {
+        stepsEl.innerHTML = routine.steps.map((st, idx) => {
+          const catObj = getCategoryObj(st.category);
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-800 text-xs">
+              <div class="min-w-0 flex-1">
+                <span class="font-bold block truncate">${st.title}</span>
+                <span class="text-[10px] text-slate-400">${catObj.emoji} ${catObj.name}</span>
+              </div>
+              <button onclick="removeStepFromRoutine(${idx})" class="p-1 text-rose-500 hover:bg-rose-500/10 rounded-lg">✕</button>
+            </div>`;
+        }).join('');
+      }
+      lucide.createIcons();
     }
 
-    async function addTemplateTask() {
-      const title = document.getElementById('tpl-new-title').value.trim();
-      if (!title) return;
-      const row = { id: 'tpl_' + Date.now(), title, category: 'Limpieza', is_template: true, done: false };
-      state.tasks.push(row);
-      document.getElementById('tpl-new-title').value = '';
-      renderTemplateList();
-      await sb.from('tasks').insert(row);
+    async function createNewRoutine() {
+      const input = document.getElementById('new-routine-name');
+      const name = input.value.trim();
+      if (!name) return;
+      const newRot = {
+        id: 'rot_' + Date.now(),
+        name,
+        steps: []
+      };
+      state.routines.push(newRot);
+      state.editingRoutineId = newRot.id;
+      state.selectedRoutineId = newRot.id;
+      input.value = '';
+      renderRoutineEditor();
+      renderTasks();
+      await saveAppSetting('custom_routines', { list: state.routines });
     }
 
-    async function deleteTemplateTask(id) {
-      state.tasks = state.tasks.filter(t => t.id !== id);
-      renderTemplateList();
-      await sb.from('tasks').delete().eq('id', id);
+    async function renameEditingRoutine(newName) {
+      const trimmed = newName.trim();
+      const routine = state.routines.find(r => r.id === state.editingRoutineId);
+      if (!routine || !trimmed) return;
+      routine.name = trimmed;
+      renderRoutineEditor();
+      renderTasks();
+      await saveAppSetting('custom_routines', { list: state.routines });
     }
 
-    // Historial Mantenimiento
+    async function deleteEditingRoutine() {
+      if (state.routines.length <= 1) return alert('Debe quedar al menos una rutina.');
+      const routine = state.routines.find(r => r.id === state.editingRoutineId);
+      if (!routine || !confirm(`¿Eliminar la rutina "${routine.name}"?`)) return;
+
+      state.routines = state.routines.filter(r => r.id !== state.editingRoutineId);
+      state.editingRoutineId = state.routines[0].id;
+      state.selectedRoutineId = state.routines[0].id;
+      renderRoutineEditor();
+      renderTasks();
+      await saveAppSetting('custom_routines', { list: state.routines });
+    }
+
+    async function addStepToRoutine() {
+      const titleInput = document.getElementById('routine-new-step-title');
+      const title = titleInput.value.trim();
+      const category = document.getElementById('routine-new-step-cat').value;
+      const routine = state.routines.find(r => r.id === state.editingRoutineId);
+      if (!routine || !title) return;
+
+      routine.steps.push({ id: 'st_' + Date.now(), title, category });
+      titleInput.value = '';
+      renderRoutineEditor();
+      renderTasks();
+      await saveAppSetting('custom_routines', { list: state.routines });
+    }
+
+    async function removeStepFromRoutine(idx) {
+      const routine = state.routines.find(r => r.id === state.editingRoutineId);
+      if (!routine) return;
+      routine.steps.splice(idx, 1);
+      renderRoutineEditor();
+      renderTasks();
+      await saveAppSetting('custom_routines', { list: state.routines });
+    }
+
+    // ==================== HISTORIAL MANTENIMIENTO ====================
     function renderMaintenance() {
       const container = document.getElementById('maintenance-list');
       if (state.maintLogs.length === 0) {

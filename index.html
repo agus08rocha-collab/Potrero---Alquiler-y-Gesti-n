@@ -182,22 +182,10 @@
 
     <!-- ==================== PESTAÑA 1: INICIO (CENTRO DE MANDO) ==================== -->
     <section id="view-home" class="space-y-3.5 w-full min-w-0">
-      <!-- Hero dinámico de estado -->
+      <!-- 1. Hero dinámico de estado -->
       <div id="home-hero-card"></div>
 
-      <!-- Alertas accionables (solo si hay pendientes) -->
-      <div id="home-alerts-box" class="hidden space-y-2"></div>
-
-      <!-- Pulso del mes (Bento 2x2) -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Pulso del Mes</h2>
-          <span id="home-pulse-month" class="text-[11px] font-bold text-slate-400 capitalize"></span>
-        </div>
-        <div id="home-pulse-grid" class="grid grid-cols-2 gap-2.5"></div>
-      </div>
-
-      <!-- Accesos rápidos (2x2) -->
+      <!-- 2. Accesos rápidos (2x2) -->
       <div class="space-y-2">
         <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-0.5">Accesos Rápidos</h2>
         <div class="grid grid-cols-2 gap-2.5">
@@ -232,7 +220,7 @@
         </div>
       </div>
 
-      <!-- Agenda Próximos 7 Días -->
+      <!-- 3. Agenda Próximos 7 Días -->
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -242,6 +230,32 @@
           <button onclick="switchTab('agenda')" class="text-[11px] font-extrabold text-sky-500 hover:underline shrink-0">Ver agenda</button>
         </div>
         <div id="home-timeline" class="space-y-2"></div>
+      </div>
+
+      <!-- 4. Alertas accionables (solo si hay pendientes) -->
+      <div id="home-alerts-box" class="hidden space-y-2"></div>
+
+      <!-- 5. Pulso del mes (Bento 2x2) -->
+      <div class="space-y-2 pt-0.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Pulso del Mes</h2>
+          <span id="home-pulse-month" class="text-[11px] font-bold text-slate-400 capitalize"></span>
+        </div>
+        <div id="home-pulse-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 6. Gráfico de barras: Ingresos vs. Gastos -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Ingresos vs. Gastos</h2>
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-darkbg">
+            <button id="home-chart-6m" onclick="setHomeChartMonths(6)" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">6M</button>
+            <button id="home-chart-12m" onclick="setHomeChartMonths(12)" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">12M</button>
+          </div>
+        </div>
+        <div class="relative h-48 sm:h-52 w-full overflow-hidden">
+          <canvas id="home-finances-chart"></canvas>
+        </div>
       </div>
     </section>
 
@@ -546,7 +560,33 @@
 
     <!-- ==================== PESTAÑA 5: CAJA (FINANZAS PROFESIONALES) ==================== -->
     <section id="view-caja" class="hidden space-y-3.5 w-full min-w-0">
-      <!-- Selector de período -->
+      <!-- 1. Registro rápido arriba del todo -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Registrar Movimiento</h2>
+          <button onclick="openFinanceModal(null, { tx_type: 'security' })" class="text-[11px] font-bold text-indigo-400 hover:underline flex items-center gap-1">
+            <span>🛡️ + Garantía</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openFinanceModal(null, { tx_type: 'expense' })" class="p-3 rounded-2xl bg-rose-500 text-white hover:bg-rose-600 text-left flex items-center gap-2.5 transition active:scale-[0.99] shadow-sm min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="arrow-down-right" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <span class="text-sm font-extrabold block truncate">+ Gasto</span>
+              <span class="text-[10px] text-rose-100 block truncate">Compra / servicio</span>
+            </div>
+          </button>
+          <button onclick="openFinanceModal(null, { tx_type: 'income' })" class="p-3 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 text-left flex items-center gap-2.5 transition active:scale-[0.99] shadow-sm min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-right" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <span class="text-sm font-extrabold block truncate">+ Ingreso</span>
+              <span class="text-[10px] text-emerald-100 block truncate">Cobro / alquiler</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Selector de período -->
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-2.5 sm:p-3 space-y-2.5">
         <div class="grid grid-cols-4 p-0.5 rounded-xl bg-slate-100 dark:bg-darkbg gap-0.5">
           <button id="fin-mode-month" onclick="setFinMode('month')" class="py-1.5 rounded-lg text-[11px] font-extrabold">Mes</button>
@@ -577,7 +617,7 @@
         </div>
       </div>
 
-      <!-- KPIs Caja vs Proyectado (grid-cols-2, principal col-span-2) -->
+      <!-- 3. Resumen compacto de Caja (KPIs principales) -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="col-span-2 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-sky-500/10 to-indigo-500/10 border border-emerald-500/30 p-3.5 sm:p-4 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -619,56 +659,7 @@
         </div>
       </div>
 
-      <!-- Indicadores de rendimiento del alquiler (grid-cols-2) -->
-      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
-        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Indicadores de Alquiler</h3>
-        <div id="fin-rental-kpis" class="grid grid-cols-2 gap-2"></div>
-      </div>
-
-      <!-- Gastos Fijos Recurrentes -->
-      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h3 class="text-xs font-extrabold flex items-center gap-1.5">
-              <span>🧾 Gastos Fijos del Mes</span>
-              <span id="fin-bills-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-darkelevated text-slate-400 tabular-nums">0/0</span>
-            </h3>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="openBillsManagerModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-darkelevated text-slate-600 dark:text-slate-300">Gestionar</button>
-            <button onclick="loadMonthlyFixedBills()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500 text-white">Cargar mes</button>
-          </div>
-        </div>
-        <div id="fin-bills-list" class="space-y-1.5"></div>
-      </div>
-
-      <!-- Gráfico mixto fluido (Ingresos vs Gastos + Línea Ganancia Neta) -->
-      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Evolución de Caja</h3>
-          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-darkbg">
-            <button id="fin-chart-6m" onclick="state.finChartMonths=6; renderFinanceChart();" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">6M</button>
-            <button id="fin-chart-12m" onclick="state.finChartMonths=12; renderFinanceChart();" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">12M</button>
-          </div>
-        </div>
-        <div class="relative h-48 sm:h-52 w-full overflow-hidden">
-          <canvas id="finances-chart"></canvas>
-        </div>
-      </div>
-
-      <!-- Desglose de gastos (%) e ingresos por canal (%) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
-          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Desglose de Gastos (%)</h3>
-          <div id="fin-expense-breakdown" class="space-y-2"></div>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
-          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Ingresos por Canal (%)</h3>
-          <div id="fin-channel-breakdown" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Movimientos + Filtros + CSV -->
+      <!-- 4. Movimientos + Filtros + CSV -->
       <div class="space-y-2.5 pt-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Movimientos</h3>
@@ -680,10 +671,6 @@
             <button onclick="toggleFinFilters()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 flex items-center gap-1">
               <i data-lucide="filter" class="w-3.5 h-3.5 text-sky-500"></i>
               <span>Filtros</span>
-            </button>
-            <button onclick="openFinanceModal()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-sky-500 text-white flex items-center gap-1 shadow-sm">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Registrar</span>
             </button>
           </div>
         </div>
@@ -713,6 +700,49 @@
         </div>
 
         <div id="finances-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 5. Gastos Fijos Recurrentes -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+              <span>🧾 Gastos Fijos del Mes</span>
+              <span id="fin-bills-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-darkelevated text-slate-400 tabular-nums">0/0</span>
+            </h3>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openBillsManagerModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-darkelevated text-slate-600 dark:text-slate-300">Gestionar</button>
+            <button onclick="loadMonthlyFixedBills()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500 text-white">Cargar mes</button>
+          </div>
+        </div>
+        <div id="fin-bills-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 6. Gráfico mixto fluido (Ingresos vs Gastos + Línea Ganancia Neta) -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Evolución de Caja</h3>
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-darkbg">
+            <button id="fin-chart-6m" onclick="state.finChartMonths=6; renderFinanceChart();" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">6M</button>
+            <button id="fin-chart-12m" onclick="state.finChartMonths=12; renderFinanceChart();" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">12M</button>
+          </div>
+        </div>
+        <div class="relative h-48 sm:h-52 w-full overflow-hidden">
+          <canvas id="finances-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- 7. Desglose de gastos (%) -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Desglose de Gastos (%)</h3>
+        <div id="fin-expense-breakdown" class="space-y-2"></div>
+      </div>
+
+      <!-- 8. Indicadores de rendimiento del alquiler (grid-cols-2) -->
+      <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200/90 dark:border-slate-800 p-3.5 space-y-2.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Indicadores de Alquiler</h3>
+        <div id="fin-rental-kpis" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
 
@@ -832,23 +862,11 @@
           </div>
 
           <div id="bk-rental-fields" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] font-bold text-slate-400 block mb-1">WhatsApp / Teléfono</label>
-                <div class="flex gap-1">
-                  <input id="bk-phone" type="tel" placeholder="549351..." class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs" />
-                  <button type="button" onclick="callBookingPhone()" title="Llamar" class="px-2 rounded-xl bg-slate-100 dark:bg-darkelevated text-slate-600 dark:text-slate-300 shrink-0"><i data-lucide="phone" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-              <div>
-                <label class="text-[11px] font-bold text-slate-400 block mb-1">Canal</label>
-                <select id="bk-channel" class="w-full px-2.5 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                  <option value="Directo">Directo / WA</option>
-                  <option value="Instagram">Instagram</option>
-                  <option value="Airbnb">Airbnb</option>
-                  <option value="Booking">Booking</option>
-                  <option value="Recomendado">Recomendado</option>
-                </select>
+            <div>
+              <label class="text-[11px] font-bold text-slate-400 block mb-1">WhatsApp / Teléfono</label>
+              <div class="flex gap-1.5">
+                <input id="bk-phone" type="tel" placeholder="549351..." class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-lightbg dark:bg-darkbg border border-slate-200 dark:border-slate-700 text-xs" />
+                <button type="button" onclick="callBookingPhone()" title="Llamar" class="px-2.5 rounded-xl bg-slate-100 dark:bg-darkelevated text-slate-600 dark:text-slate-300 shrink-0"><i data-lucide="phone" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
 
@@ -1808,10 +1826,12 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
       finDate: new Date(),
       finMode: 'month',
       finChartMonths: 6,
+      homeChartMonths: 6,
       finType: 'expense',
       editingFinId: null,
       finPhotoDraft: '',
       chartInstance: null,
+      homeChartInstance: null,
       settingsTab: 'pricing',
       selectedTplId: 'tpl_bienvenida'
     };
@@ -1981,6 +2001,7 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
       localStorage.setItem('potrero_theme', isDark ? 'dark' : 'light');
       updateThemeIcon();
       if (state.activeTab === 'caja') renderFinanceChart();
+      if (state.activeTab === 'home') renderHomeChart();
     }
 
     function updateThemeIcon() {
@@ -2717,7 +2738,7 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
       }
 
       alertsEl.classList.toggle('hidden', alerts.length === 0);
-      alertsEl.innerHTML = alerts.map(al => `
+      alertsEl.innerHTML = (alerts.length > 0 ? `<h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-0.5">Alertas Pendientes</h2>` : '') + alerts.map(al => `
         <div class="rounded-2xl bg-${al.color}-500/12 border border-${al.color}-500/30 px-3 py-2.5 flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <i data-lucide="${al.icon}" class="w-4 h-4 text-${al.color}-500 shrink-0"></i>
@@ -2831,7 +2852,75 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
           </button>
         `).join('');
       }
+      renderHomeChart();
       lucide.createIcons();
+    }
+
+    function setHomeChartMonths(m) {
+      state.homeChartMonths = m;
+      renderHomeChart();
+    }
+
+    function renderHomeChart() {
+      const b6 = document.getElementById('home-chart-6m');
+      const b12 = document.getElementById('home-chart-12m');
+      if (b6 && b12) {
+        const activeM = state.homeChartMonths || 6;
+        b6.className = activeM === 6 ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white dark:bg-darkelevated shadow-sm' : 'px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-500';
+        b12.className = activeM === 12 ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white dark:bg-darkelevated shadow-sm' : 'px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-500';
+      }
+
+      const canvas = document.getElementById('home-finances-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const nMonths = state.homeChartMonths || 6;
+      const now = new Date();
+      const labels = [], incData = [], expData = [], netData = [];
+
+      for (let i = nMonths - 1; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const start = toLocalISO(new Date(d.getFullYear(), d.getMonth(), 1));
+        const end = toLocalISO(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+        const c = getCashMetricsForRange(start, end);
+        labels.push(MONTHS_SHORT[d.getMonth()]);
+        incData.push(Math.round(c.incomeReal));
+        expData.push(Math.round(c.expReal));
+        netData.push(Math.round(c.net));
+      }
+
+      if (state.homeChartInstance) state.homeChartInstance.destroy();
+      state.homeChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Ingresos', data: incData, backgroundColor: '#10B981', borderRadius: 6 },
+            { label: 'Gastos', data: expData, backgroundColor: '#F43F5E', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: isDark ? '#94A3B8' : '#475569', font: { size: 10, family: 'Plus Jakarta Sans', weight: 'bold' }, boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)}`,
+                afterBody: items => {
+                  const idx = items?.[0]?.dataIndex;
+                  if (idx == null) return '';
+                  return `Neta: ${formatMoney(netData[idx])}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: isDark ? '#94A3B8' : '#64748B', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: isDark ? '#94A3B8' : '#64748B', font: { size: 10 }, callback: v => formatMoneyCompact(v) }, grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' } }
+          }
+        }
+      });
     }
 
     // ==================== PESTAÑA 2: AGENDA (CALENDARIO NIVEL PMS) ====================
@@ -3134,7 +3223,6 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${STATUS_META[st].pill}">${STATUS_META[st].label}</span>
-                  ${b.channel && isRental ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-darkelevated text-slate-500 dark:text-slate-300">${esc(b.channel)}</span>` : ''}
                   ${photos.length ? `<span class="text-[10px] font-bold text-sky-500">📷 ${photos.length}</span>` : ''}
                 </div>
                 <h4 class="font-extrabold text-sm sm:text-base mt-1 truncate">${esc(b.guest_name)}</h4>
@@ -3295,7 +3383,6 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
       document.getElementById('bk-checkin-time').value = b?.check_in_time || '14:00';
       document.getElementById('bk-checkout-time').value = b?.check_out_time || '10:00';
       document.getElementById('bk-phone').value = b?.phone || '';
-      document.getElementById('bk-channel').value = b?.channel || 'Directo';
       document.getElementById('bk-adults').value = b?.adults_count ?? b?.guests_count ?? 2;
       document.getElementById('bk-kids').value = b?.kids_count ?? 0;
       document.getElementById('bk-pets').checked = !!b?.pets;
@@ -3448,7 +3535,7 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
         photos: state.bookingPhotos,
         // Campos V2
         status: st,
-        channel: isBlocked ? '' : document.getElementById('bk-channel').value,
+        channel: isBlocked ? '' : (existing?.channel || ''),
         nightly_rate: isBlocked ? 0 : Number(document.getElementById('bk-rate').value || 0),
         discount_pct: isBlocked ? 0 : Number(document.getElementById('bk-discount').value || 0),
         cleaning_fee: isBlocked ? 0 : Number(document.getElementById('bk-cleaning').value || 0),
@@ -5452,30 +5539,6 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE equipment_assets; EXCE
             </div>`;
         }).join('');
 
-      // Desglose ingresos por canal de reserva
-      const chMap = {};
-      let chTot = 0;
-      state.bookings.forEach(b => {
-        if (!isBookingRental(b) || getEffectiveStatus(b) === 'consulta') return;
-        if (b.check_in >= startISO && b.check_in <= endISO) {
-          const ch = b.channel || 'Directo';
-          const amt = toARS(b.total_amount, b.currency, b.exchange_rate);
-          chMap[ch] = (chMap[ch] || 0) + amt;
-          chTot += amt;
-        }
-      });
-      const chEl = document.getElementById('fin-channel-breakdown');
-      const chEntries = Object.entries(chMap).sort((a, b) => b[1] - a[1]);
-      chEl.innerHTML = chEntries.length === 0
-        ? `<p class="text-[11px] text-slate-400">Sin reservas facturadas en este período.</p>`
-        : chEntries.map(([ch, amt]) => {
-          const pct = chTot ? Math.round((amt / chTot) * 100) : 0;
-          return `
-            <div class="space-y-1">
-              <div class="flex justify-between text-[11px] font-bold gap-2"><span class="truncate">${esc(ch)}</span><span class="tabular-nums shrink-0">${pct}% · ${formatMoneyCompact(amt)}</span></div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-darkbg overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div></div>
-            </div>`;
-        }).join('');
     }
 
     function toggleFinFilters() {

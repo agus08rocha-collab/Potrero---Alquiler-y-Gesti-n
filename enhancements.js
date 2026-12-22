@@ -120,10 +120,17 @@
     });
   }
 
+   let isEnhancing = false;
+  let enhanceTimer = null;
+
   function syncSingleSmartSelect(sel) {
     const trig = sel._smartTrigger;
     if (!trig) return;
-    trig.querySelector('.ss-label').textContent = getSelectLabel(sel);
+    const labelEl = trig.querySelector('.ss-label');
+    const nextLabel = getSelectLabel(sel);
+    if (labelEl && labelEl.textContent !== nextLabel) {
+      labelEl.textContent = nextLabel;
+    }
   }
 
   function enhanceSelect(sel) {
@@ -151,11 +158,20 @@
   }
 
   function enhanceAllSelects() {
-    document.querySelectorAll('select').forEach(enhanceSelect);
+    if (isEnhancing) return;
+    isEnhancing = true;
+    try {
+      document.querySelectorAll('select').forEach(enhanceSelect);
+    } finally {
+      isEnhancing = false;
+    }
   }
 
-  // Sincroniza automáticamente cuando la app actualiza selects por código
-  const globalObserver = new MutationObserver(() => enhanceAllSelects());
+  const globalObserver = new MutationObserver(() => {
+    if (isEnhancing) return;
+    clearTimeout(enhanceTimer);
+    enhanceTimer = setTimeout(enhanceAllSelects, 80);
+  });
 
   /* ==================== 2. JERARQUÍA VISUAL: RUTINAS COLAPSABLES ==================== */
   function declutterRoutinesView() {

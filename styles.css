@@ -1,0 +1,212 @@
+/* ==================== JERARQUÍA VISUAL & MENOS RUIDO ==================== */
+:root {
+  --surface-border-light: rgba(15, 23, 42, 0.08);
+  --surface-border-dark: rgba(148, 163, 184, 0.12);
+}
+
+/* Suaviza bordes ruidosos en tarjetas y contenedores secundarios */
+.dark .bg-darkcard {
+  background-color: #101622;
+  border-color: var(--surface-border-dark) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.bg-white {
+  border-color: var(--surface-border-light);
+}
+
+/* Inputs más limpios y con menos contraste innecesario */
+.dark input:not([type="checkbox"]):not([type="file"]),
+.dark textarea {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dark input:focus,
+.dark textarea:focus {
+  border-color: #0ea5e9 !important;
+  background-color: rgba(15, 23, 42, 0.95) !important;
+}
+
+/* Acordeón limpio para secciones secundarias (ej. editar plantillas de rutina) */
+details.clean-accordion {
+  border-radius: 1rem;
+  border: 1px solid var(--surface-border-light);
+  background: rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+.dark details.clean-accordion {
+  border-color: var(--surface-border-dark);
+  background: rgba(16, 22, 34, 0.65);
+}
+details.clean-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #64748b;
+  user-select: none;
+}
+.dark details.clean-accordion > summary {
+  color: #94a3b8;
+}
+details.clean-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+details.clean-accordion[open] > summary .acc-chevron {
+  transform: rotate(180deg);
+}
+.acc-chevron {
+  transition: transform 0.18s ease;
+}
+
+/* Stock: controles secundarios más discretos hasta que los necesitás */
+#inventory-rooms-container .space-y-1\.5 > div {
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.dark #inventory-rooms-container .space-y-1\.5 > div {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+/* ==================== DESPLEGABLES MODERNOS (SMART SELECT) ==================== */
+select.smart-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+.smart-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  background-color: #f8fafc;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+.dark .smart-select-trigger {
+  background-color: rgba(15, 23, 42, 0.72);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+.smart-select-trigger:hover {
+  border-color: rgba(14, 165, 233, 0.55);
+}
+.smart-select-trigger:active {
+  transform: scale(0.99);
+}
+.smart-select-trigger .ss-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.smart-select-trigger .ss-chevron {
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+/* Bottom Sheet del SmartSelect */
+#smart-select-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  #smart-select-sheet {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+#smart-select-sheet.hidden {
+  display: none !important;
+}
+.ss-panel {
+  width: 100%;
+  max-width: 28rem;
+  max-height: 78vh;
+  background: #ffffff;
+  border-radius: 1.5rem 1.5rem 0 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.16s ease-out;
+}
+@media (min-width: 640px) {
+  .ss-panel {
+    border-radius: 1.25rem;
+  }
+}
+.dark .ss-panel {
+  background: #111827;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+.ss-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+.ss-option:hover {
+  background: rgba(14, 165, 233, 0.08);
+}
+.ss-option.ss-active {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0ea5e9;
+  font-weight: 800;
+}
+
+/* Chips y pills limpios */
+.chip-pill {
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.chip-pill.active {
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
+}

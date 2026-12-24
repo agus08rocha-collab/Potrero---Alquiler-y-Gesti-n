@@ -1,4 +1,4 @@
-/* ==================== POTRERO ENHANCEMENTS V3 ==================== */
+/* ==================== POTRERO ENHANCEMENTS V4 ==================== */
 (function () {
   'use strict';
 
@@ -8,6 +8,20 @@
     { id: 'wcat_stay', name: 'Estadía', emoji: '🏡' },
     { id: 'wcat_out', name: 'Check-out', emoji: '👋' },
     { id: 'wcat_cons', name: 'Consultas', emoji: '💬' }
+  ];
+
+  const DEFAULT_PERSON_TIERS = [
+    { guests: 2, usd_per_night: 80 },
+    { guests: 3, usd_per_night: 95 },
+    { guests: 4, usd_per_night: 110 },
+    { guests: 5, usd_per_night: 125 },
+    { guests: 6, usd_per_night: 140 }
+  ];
+
+  const DEFAULT_DISCOUNTS = [
+    { id: 'disc_7n', name: 'Estadía larga (7+ noches)', type: 'auto_nights', min_nights: 7, pct: 10 },
+    { id: 'disc_14n', name: 'Quincena (14+ noches)', type: 'auto_nights', min_nights: 14, pct: 15 },
+    { id: 'disc_cash', name: 'Pago en efectivo', type: 'manual', min_nights: 0, pct: 5 }
   ];
 
   const INFO_CATEGORIES = [
@@ -21,22 +35,26 @@
     { id: 'Archivos', label: 'PDF / Fotos', icon: '📎' }
   ];
 
-  const v3 = {
+  const v4 = {
     waCategories: DEFAULT_WA_CATEGORIES.map(c => ({ ...c })),
+    personTiers: DEFAULT_PERSON_TIERS.map(t => ({ ...t })),
+    discounts: DEFAULT_DISCOUNTS.map(d => ({ ...d })),
+    selectedManualDiscounts: [],
     qmTab: 'send',
     qmCatFilter: 'all',
     qmEditingTplId: null,
-    pricingMode: 'per_person', // 'per_person' | 'per_night'
-    childRatePct: 100,
     infoSearch: '',
     infoCatFilter: 'all',
     infoEditingId: null,
     infoFormOpen: false,
-    infoSubtype: 'nota' // 'nota' | 'wifi' | 'tecnico' | 'file'
+    infoSubtype: 'nota',
+    techPhonesDraft: ['']
   };
 
-  /* ==================== 1. DESPLEGABLES MODERNOS (SMART SELECT) ==================== */
+  /* ==================== 1. SMART SELECT (SIN BUCLE INFINITO) ==================== */
   let activeSelectEl = null;
+  let isEnhancing = false;
+  let enhanceTimer = null;
 
   function ensureSmartSelectSheet() {
     if (document.getElementById('smart-select-sheet')) return;
@@ -120,9 +138,6 @@
     });
   }
 
-   let isEnhancing = false;
-  let enhanceTimer = null;
-
   function syncSingleSmartSelect(sel) {
     const trig = sel._smartTrigger;
     if (!trig) return;
@@ -170,10 +185,10 @@
   const globalObserver = new MutationObserver(() => {
     if (isEnhancing) return;
     clearTimeout(enhanceTimer);
-    enhanceTimer = setTimeout(enhanceAllSelects, 80);
+    enhanceTimer = setTimeout(enhanceAllSelects, 100);
   });
 
-  /* ==================== 2. JERARQUÍA VISUAL: RUTINAS COLAPSABLES ==================== */
+  /* ==================== 2. RUTINAS COLAPSABLES ==================== */
   function declutterRoutinesView() {
     const view = document.getElementById('tasks-routines-view');
     if (!view || view.dataset.decluttered === '1') return;
@@ -200,198 +215,320 @@
     view.dataset.decluttered = '1';
   }
 
-  /* ==================== 3. PRECIOS POR PERSONA + DESCUENTO 7+ NOCHES ==================== */
-  function injectPerPersonPricingUI() {
-    // A) En Modal de Reserva
+  /* ==================== 3. TARIFAS EN USD POR PERSONA + DESCUENTOS + TIPO DE CAMBIO ==================== */
+  function injectRatesShortcutButton() {
+    // Botón rápido "💲 Tarifas" en la barra de Agenda
+    const agendaBar = document.querySelector('#view-agenda button[onclick="copyFreeDatesWhatsApp()"]')?.parentElement;
+    if (agendaBar && !document.getElementById('btn-open-rates-modal')) {
+      const btn = document.createElement('button');
+      btn.id = 'btn-open-rates-modal';
+      btn.type = 'button';
+      btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-500/12 text-sky-500 border border-sky-500/25 flex items-center gap-1';
+      btn.innerHTML = '<span>💲</span><span>Tarifas USD</span>';
+      btn.onclick = () => openSettingsModal('pricing');
+      agendaBar.appendChild(btn);
+    }
+  }
+
+  function getUsdRateForGuests(totalGuests) {
+    const sorted = [...v4.personTiers].sort((a, b) => Number(a.guests) - Number(b.guests));
+    if (!sorted.length) return 0;
+    const exact = sorted.find(t => Number(t.guests) === Number(totalGuests));
+    if (exact) return Number(exact.usd_per_night || 0);
+    // Si supera el máximo cargado, devuelve el más alto; si es menor al mínimo, el más bajo
+    if (totalGuests <= sorted[0].guests) return Number(sorted[0].usd_per_night || 0);
+    const below = sorted.filter(t => Number(t.guests) < totalGuests);
+    return Number((below[below.length - 1] || sorted[sorted.length - 1]).usd_per_night || 0);
+  }
+
+  function getBestAutoDiscount(nights) {
+    const autos = v4.discounts
+      .filter(d => d.type === 'auto_nights' && nights >= Number(d.min_nights || 0))
+      .sort((a, b) => Number(b.min_nights) - Number(a.min_nights));
+    return autos[0] || null;
+  }
+
+  async function saveRatesConfig() {
+    state.pricing.usd_rate = Number(document.getElementById('v4-usd-rate')?.value || state.pricing.usd_rate || 1200);
+    state.pricing.default_cleaning_usd = Number(document.getElementById('v4-cleaning-usd')?.value || 0);
+    state.pricing.person_tiers = v4.personTiers;
+    state.pricing.discounts = v4.discounts;
+    await saveAppSetting('pricing_config', state.pricing);
+    showToast('Tarifas en USD y descuentos guardados ✓', 'success');
+  }
+
+  function renderEnhancedPricingSettings() {
+    const spane = document.getElementById('spane-pricing');
+    if (!spane) return;
+    const sortedTiers = [...v4.personTiers].sort((a, b) => Number(a.guests) - Number(b.guests));
+    v4.personTiers = sortedTiers;
+
+    spane.innerHTML = `
+      <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-extrabold text-sky-500">Tipo de cambio (USD → ARS)</h4>
+            <p class="text-[10px] text-slate-400">Las tarifas están en USD; Caja siempre registra en Pesos (ARS).</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-1">1 USD equivale a ($ ARS)</label>
+            <input id="v4-usd-rate" type="number" value="${Number(state.pricing.usd_rate || 1200)}" class="w-full px-3 py-2 rounded-xl text-sm font-extrabold tabular-nums border" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-1">Limpieza opcional (USD)</label>
+            <input id="v4-cleaning-usd" type="number" value="${Number(state.pricing.default_cleaning_usd || 0)}" class="w-full px-3 py-2 rounded-xl text-sm font-bold tabular-nums border" />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-extrabold">Tarifas por noche según personas (USD)</h4>
+            <p class="text-[10px] text-slate-400">Se aplica automático al cargar la cantidad de huéspedes.</p>
+          </div>
+          <button type="button" id="v4-add-tier" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[11px] font-extrabold">+ Fila</button>
+        </div>
+        <div class="space-y-1.5">
+          ${v4.personTiers.map((t, idx) => `
+            <div class="grid grid-cols-12 gap-1.5 items-center">
+              <div class="col-span-5 flex items-center gap-1">
+                <input type="number" min="1" value="${t.guests}" data-tg="${idx}" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-extrabold tabular-nums border" />
+                <span class="text-[10px] text-slate-400 shrink-0">pers.</span>
+              </div>
+              <div class="col-span-5 flex items-center gap-1">
+                <span class="text-[10px] font-bold text-emerald-500">US$</span>
+                <input type="number" min="0" value="${t.usd_per_night}" data-tu="${idx}" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-extrabold tabular-nums border" />
+              </div>
+              <button type="button" data-td="${idx}" class="col-span-2 py-1.5 rounded-lg bg-rose-500/12 text-rose-500 text-xs font-bold">✕</button>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-extrabold">Descuentos configurables</h4>
+            <p class="text-[10px] text-slate-400">Automáticos por noches o manuales para elegir en la reserva.</p>
+          </div>
+          <button type="button" id="v4-add-disc" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-extrabold">+ Descuento</button>
+        </div>
+        <div class="space-y-2">
+          ${v4.discounts.map((d, idx) => `
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${esc(d.name)}" data-dn="${idx}" placeholder="Nombre del descuento" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border" />
+                <button type="button" data-dd="${idx}" class="px-2 py-1.5 rounded-lg bg-rose-500/12 text-rose-500 text-xs font-bold">✕</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <select data-dt="${idx}" class="w-full">
+                  <option value="auto_nights" ${d.type === 'auto_nights' ? 'selected' : ''}>Por noches</option>
+                  <option value="manual" ${d.type === 'manual' ? 'selected' : ''}>Manual</option>
+                </select>
+                <input type="number" min="0" value="${d.min_nights || 0}" data-dm="${idx}" ${d.type === 'manual' ? 'disabled' : ''} placeholder="Noches" class="px-2 py-1.5 rounded-lg text-xs font-bold tabular-nums border ${d.type === 'manual' ? 'opacity-40' : ''}" />
+                <div class="flex items-center gap-1">
+                  <input type="number" min="0" max="100" value="${d.pct || 0}" data-dp="${idx}" class="w-full px-2 py-1.5 rounded-lg text-xs font-extrabold tabular-nums border" />
+                  <span class="text-xs font-extrabold text-emerald-500">%</span>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <button type="button" id="v4-save-rates-btn" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold shadow-sm">
+        Guardar Tarifas y Descuentos
+      </button>
+    `;
+
+    spane.querySelectorAll('[data-tg]').forEach(i => i.onchange = () => { v4.personTiers[i.dataset.tg].guests = Math.max(1, Number(i.value || 1)); });
+    spane.querySelectorAll('[data-tu]').forEach(i => i.onchange = () => { v4.personTiers[i.dataset.tu].usd_per_night = Math.max(0, Number(i.value || 0)); });
+    spane.querySelectorAll('[data-td]').forEach(b => b.onclick = () => {
+      if (v4.personTiers.length <= 1) return showToast('Dejá al menos 1 tarifa', 'warn');
+      v4.personTiers.splice(Number(b.dataset.td), 1);
+      renderEnhancedPricingSettings();
+    });
+    document.getElementById('v4-add-tier').onclick = () => {
+      const last = v4.personTiers[v4.personTiers.length - 1] || { guests: 1, usd_per_night: 80 };
+      v4.personTiers.push({ guests: Number(last.guests) + 1, usd_per_night: Number(last.usd_per_night) + 15 });
+      renderEnhancedPricingSettings();
+    };
+
+    spane.querySelectorAll('[data-dn]').forEach(i => i.onchange = () => { v4.discounts[i.dataset.dn].name = i.value.trim(); });
+    spane.querySelectorAll('[data-dt]').forEach(s => s.onchange = () => { v4.discounts[s.dataset.dt].type = s.value; renderEnhancedPricingSettings(); });
+    spane.querySelectorAll('[data-dm]').forEach(i => i.onchange = () => { v4.discounts[i.dataset.dm].min_nights = Math.max(0, Number(i.value || 0)); });
+    spane.querySelectorAll('[data-dp]').forEach(i => i.onchange = () => { v4.discounts[i.dataset.dp].pct = Math.min(100, Math.max(0, Number(i.value || 0))); });
+    spane.querySelectorAll('[data-dd]').forEach(b => b.onclick = () => { v4.discounts.splice(Number(b.dataset.dd), 1); renderEnhancedPricingSettings(); });
+    document.getElementById('v4-add-disc').onclick = () => {
+      v4.discounts.push({ id: 'disc_' + Date.now(), name: 'Nuevo descuento', type: 'manual', min_nights: 0, pct: 10 });
+      renderEnhancedPricingSettings();
+    };
+
+    document.getElementById('v4-save-rates-btn').onclick = saveRatesConfig;
+    enhanceAllSelects();
+  }
+
+  // Calculadora en Modal de Reserva: USD por persona -> ARS automático para Caja
+  function injectBookingUsdCalculator() {
     const nightsBadge = document.getElementById('bk-nights-badge');
     const calcBox = nightsBadge?.closest('.p-3.rounded-2xl');
-    if (calcBox && !document.getElementById('bk-pricing-mode-bar')) {
-      const modeBar = document.createElement('div');
-      modeBar.id = 'bk-pricing-mode-bar';
-      modeBar.className = 'space-y-2';
-      modeBar.innerHTML = `
-        <div class="grid grid-cols-2 p-0.5 rounded-xl bg-slate-200/70 dark:bg-slate-900 gap-0.5">
-          <button type="button" id="bk-mode-person" class="py-1.5 rounded-lg text-[11px] font-extrabold transition">👤 Por persona</button>
-          <button type="button" id="bk-mode-night" class="py-1.5 rounded-lg text-[11px] font-extrabold transition">🏠 Fijo / noche</button>
+    if (!calcBox) return;
+
+    // Ocultar los 4 botones viejos de Baja/Media/Alta/Finde
+    const oldPresets = calcBox.querySelector('.grid.grid-cols-4.gap-1');
+    if (oldPresets) oldPresets.classList.add('hidden');
+
+    if (!document.getElementById('bk-usd-panel')) {
+      const panel = document.createElement('div');
+      panel.id = 'bk-usd-panel';
+      panel.className = 'space-y-2 p-2.5 rounded-xl bg-sky-500/8 border border-sky-500/20';
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-extrabold uppercase text-sky-500">Cálculo en USD → Pesos (ARS)</span>
+          <button type="button" onclick="openSettingsModal('pricing')" class="text-[10px] font-bold text-sky-500 underline">Editar tarifas</button>
         </div>
-        <div id="bk-pricing-formula" class="px-2.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-[11px] font-semibold text-sky-600 dark:text-sky-300 tabular-nums hidden"></div>
-        <div id="bk-longstay-pill" class="hidden px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-300"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Tarifa/noche (USD)</label>
+            <input id="bk-usd-night" type="number" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-extrabold tabular-nums border" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Tipo cambio (1 USD = $)</label>
+            <input id="bk-usd-fx" type="number" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-extrabold tabular-nums border" />
+          </div>
+        </div>
+        <div id="bk-discounts-chips" class="flex flex-wrap gap-1"></div>
+        <div id="bk-usd-summary" class="text-[11px] font-bold text-emerald-500 tabular-nums"></div>
       `;
-      calcBox.insertBefore(modeBar, calcBox.children[1]);
+      calcBox.insertBefore(panel, calcBox.children[1]);
 
-      document.getElementById('bk-mode-person').addEventListener('click', () => setBookingPricingMode('per_person'));
-      document.getElementById('bk-mode-night').addEventListener('click', () => setBookingPricingMode('per_night'));
-
-      // Recalcular automáticamente al cambiar adultos o niños
+      document.getElementById('bk-usd-night').addEventListener('input', () => recalcFromUsd(false));
+      document.getElementById('bk-usd-fx').addEventListener('input', () => recalcFromUsd(false));
       ['bk-adults', 'bk-kids'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('input', () => window.recalcBookingPricing(false));
+        if (el) el.addEventListener('input', () => recalcFromUsd(true));
       });
     }
-
-    // B) En Ajustes -> Tarifas
-    const spane = document.getElementById('spane-pricing');
-    if (spane && !document.getElementById('set-pricing-mode')) {
-      const extra = document.createElement('div');
-      extra.className = 'grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-sky-500/8 border border-sky-500/20';
-      extra.innerHTML = `
-        <div>
-          <label class="text-[10px] font-bold text-sky-500 block mb-1">Modo de cobro default</label>
-          <select id="set-pricing-mode" class="w-full px-2.5 py-2 rounded-xl text-xs font-bold">
-            <option value="per_person">Por persona / noche</option>
-            <option value="per_night">Tarifa fija / noche</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-[10px] font-bold text-slate-400 block mb-1">Tarifa niños</label>
-          <select id="set-child-pct" class="w-full px-2.5 py-2 rounded-xl text-xs font-bold">
-            <option value="100">100% (Igual adulto)</option>
-            <option value="50">50% (Media tarifa)</option>
-            <option value="0">0% (No pagan)</option>
-          </select>
-        </div>
-      `;
-      spane.insertBefore(extra, spane.children[1]);
-      enhanceAllSelects();
-    }
   }
 
-  function setBookingPricingMode(mode) {
-    v3.pricingMode = mode;
-    const bP = document.getElementById('bk-mode-person');
-    const bN = document.getElementById('bk-mode-night');
-    const activeCls = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
-    const idleCls = 'py-1.5 rounded-lg text-[11px] font-bold text-slate-500';
-    if (bP) bP.className = mode === 'per_person' ? activeCls : idleCls;
-    if (bN) bN.className = mode === 'per_night' ? activeCls : idleCls;
-
-    const rateLabel = document.getElementById('bk-rate')?.previousElementSibling;
-    if (rateLabel) {
-      rateLabel.textContent = mode === 'per_person' ? 'Tarifa por persona / noche' : 'Tarifa fija por noche';
+  function renderBookingDiscountChips(nights) {
+    const box = document.getElementById('bk-discounts-chips');
+    if (!box) return;
+    const autoBest = getBestAutoDiscount(nights);
+    const manuals = v4.discounts.filter(d => d.type === 'manual');
+    let html = '';
+    if (autoBest) {
+      html += `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 text-[10px] font-extrabold">✓ ${esc(autoBest.name)} (-${autoBest.pct}%)</span>`;
     }
-    window.recalcBookingPricing(false);
+    manuals.forEach(d => {
+      const on = v4.selectedManualDiscounts.includes(d.id);
+      html += `<button type="button" data-mdisc="${esc(d.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${on ? 'bg-sky-500 text-white border-sky-500' : 'border-slate-500/30 text-slate-400'}">${on ? '✓ ' : '+ '}${esc(d.name)} (-${d.pct}%)</button>`;
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-mdisc]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.mdisc;
+        if (v4.selectedManualDiscounts.includes(id)) v4.selectedManualDiscounts = v4.selectedManualDiscounts.filter(x => x !== id);
+        else v4.selectedManualDiscounts.push(id);
+        recalcFromUsd(false);
+      };
+    });
   }
 
-  function getBillablePeople() {
+  function recalcFromUsd(autoPickTier) {
+    const nights = window.updateNightsBadge();
     const adults = Math.max(1, Number(document.getElementById('bk-adults')?.value || 1));
     const kids = Math.max(0, Number(document.getElementById('bk-kids')?.value || 0));
-    const childPct = Number(state.pricing?.child_rate_pct ?? 100) / 100;
-    return adults + kids * childPct;
+    const totalGuests = adults + kids;
+
+    const usdInp = document.getElementById('bk-usd-night');
+    const fxInp = document.getElementById('bk-usd-fx');
+    if (!usdInp || !fxInp) return;
+
+    if (autoPickTier) {
+      usdInp.value = getUsdRateForGuests(totalGuests);
+    }
+
+    const usdNight = Number(usdInp.value || 0);
+    const fx = Math.max(1, Number(fxInp.value || state.pricing.usd_rate || 1200));
+
+    renderBookingDiscountChips(nights);
+
+    const autoBest = getBestAutoDiscount(nights);
+    const manualPct = v4.discounts
+      .filter(d => d.type === 'manual' && v4.selectedManualDiscounts.includes(d.id))
+      .reduce((acc, d) => acc + Number(d.pct || 0), 0);
+    const totalDiscPct = Math.min(100, (autoBest ? Number(autoBest.pct || 0) : 0) + manualPct);
+
+    document.getElementById('bk-discount').value = totalDiscPct;
+    document.getElementById('bk-currency').value = 'ARS'; // Caja e ingresos siempre en ARS
+    document.getElementById('bk-fx-rate').value = fx;
+    document.getElementById('bk-rate').value = Math.round(usdNight * fx);
+
+    const cleanArs = Number(document.getElementById('bk-cleaning')?.value || 0);
+    const subtotalUsd = usdNight * nights;
+    const netUsd = subtotalUsd * (1 - totalDiscPct / 100);
+    const totalArs = Math.round(netUsd * fx + cleanArs);
+
+    if (usdNight > 0 && nights > 0) {
+      document.getElementById('bk-total').value = totalArs;
+      if (!state.editingBookingId) {
+        document.getElementById('bk-deposit').value = Math.round(totalArs * 0.3);
+      }
+      const sumEl = document.getElementById('bk-usd-summary');
+      if (sumEl) {
+        sumEl.textContent = `${totalGuests} pers · ${nights} n. × US$${usdNight}${totalDiscPct ? ` (-${totalDiscPct}%)` : ''} = US$${Math.round(netUsd)} → ${formatMoney(totalArs)} ARS`;
+      }
+    }
   }
 
-  // Sobrescribimos recalcBookingPricing para soportar Por Persona + Descuento 7+ noches automático
-  const origOpenBookingModal = window.openBookingModal;
+  const origOpenBooking = window.openBookingModal;
   window.openBookingModal = function (id, defaultCheckIn, initialTab, defaultCheckOut) {
-    origOpenBookingModal.apply(this, arguments);
-    injectPerPersonPricingUI();
+    origOpenBooking.apply(this, arguments);
+    injectBookingUsdCalculator();
+    v4.selectedManualDiscounts = [];
     const b = id ? state.bookings.find(x => x.id === id) : null;
-    const mode = b?.pricing_mode || state.pricing?.pricing_mode || 'per_person';
-    setBookingPricingMode(mode);
+    const fx = Number(b?.exchange_rate || state.pricing.usd_rate || 1200);
+    const fxInp = document.getElementById('bk-usd-fx');
+    const usdInp = document.getElementById('bk-usd-night');
+    if (fxInp) fxInp.value = fx;
+    if (usdInp) {
+      if (b && Number(b.nightly_rate) > 0) {
+        usdInp.value = b.currency === 'USD' ? Number(b.nightly_rate) : Math.round(Number(b.nightly_rate) / fx);
+        renderBookingDiscountChips(window.updateNightsBadge());
+      } else {
+        recalcFromUsd(true);
+      }
+    }
     enhanceAllSelects();
   };
 
   window.recalcBookingPricing = function (datesChanged) {
-    const nights = window.updateNightsBadge();
-    const rate = Number(document.getElementById('bk-rate')?.value || 0);
-    const minLongNights = Number(state.pricing?.long_stay_nights || 7);
-    const longPct = Number(state.pricing?.long_stay_discount_pct || 10);
-    const discInput = document.getElementById('bk-discount');
-    const longPill = document.getElementById('bk-longstay-pill');
-    const formulaEl = document.getElementById('bk-pricing-formula');
-
-    // Auto-aplicar descuento a partir de 7 noches al cambiar fechas
-    if (datesChanged && discInput) {
-      if (nights >= minLongNights && longPct > 0) {
-        if (Number(discInput.value || 0) === 0) discInput.value = longPct;
-      } else if (Number(discInput.value || 0) === longPct) {
-        discInput.value = 0;
-      }
-    }
-
-    const disc = Math.min(100, Math.max(0, Number(discInput?.value || 0)));
-    if (longPill) {
-      if (nights >= minLongNights && disc > 0) {
-        longPill.textContent = `✓ Descuento estadía larga (${nights} noches ≥ ${minLongNights}): -${disc}%`;
-        longPill.classList.remove('hidden');
-      } else if (nights >= minLongNights && longPct > 0) {
-        longPill.textContent = `💡 Estadía de ${nights} noches: aplica ${longPct}% de descuento`;
-        longPill.classList.remove('hidden');
-      } else {
-        longPill.classList.add('hidden');
-      }
-    }
-
-    if (rate > 0 && nights > 0) {
-      const people = getBillablePeople();
-      const mult = v3.pricingMode === 'per_person' ? people : 1;
-      const subtotal = rate * mult * nights;
-      const clean = Number(document.getElementById('bk-cleaning')?.value || 0);
-      const total = Math.round(subtotal * (1 - disc / 100) + clean);
-      const cur = document.getElementById('bk-currency')?.value || 'ARS';
-
-      document.getElementById('bk-total').value = total;
-      if (!state.editingBookingId && !datesChanged) {
-        document.getElementById('bk-deposit').value = Math.round(total * 0.3);
-      }
-
-      if (formulaEl) {
-        const peopleTxt = v3.pricingMode === 'per_person' ? `${people} pers. × ` : '';
-        const discTxt = disc > 0 ? ` − ${disc}%` : '';
-        const cleanTxt = clean > 0 ? ` + ${formatMoney(clean, cur)} limp.` : '';
-        formulaEl.textContent = `${peopleTxt}${nights} n. × ${formatMoney(rate, cur)}${discTxt}${cleanTxt} = ${formatMoney(total, cur)}`;
-        formulaEl.classList.remove('hidden');
-      }
-    } else if (formulaEl) {
-      formulaEl.classList.add('hidden');
-    }
+    recalcFromUsd(datesChanged && !state.editingBookingId);
   };
 
-  window.applySeasonRate = function (seasonKey) {
-    const rate = Number(state.pricing[seasonKey] || 0);
-    document.getElementById('bk-rate').value = rate;
-    const nights = window.updateNightsBadge();
-    const minN = Number(state.pricing.long_stay_nights || 7);
-    if (nights >= minN && Number(document.getElementById('bk-discount').value || 0) === 0) {
-      document.getElementById('bk-discount').value = Number(state.pricing.long_stay_discount_pct || 10);
-    }
-    window.recalcBookingPricing(false);
-  };
-
-  // Guardar pricing_mode y child_rate_pct en Ajustes
   const origOpenSettings = window.openSettingsModal;
   window.openSettingsModal = function (tab) {
     origOpenSettings.apply(this, arguments);
-    injectPerPersonPricingUI();
-    const pm = document.getElementById('set-pricing-mode');
-    const cp = document.getElementById('set-child-pct');
-    if (pm) pm.value = state.pricing.pricing_mode || 'per_person';
-    if (cp) cp.value = String(state.pricing.child_rate_pct ?? 100);
-    enhanceAllSelects();
+    renderEnhancedPricingSettings();
   };
 
-  const origSavePricing = window.savePricingSettings;
-  window.savePricingSettings = async function () {
-    await origSavePricing.apply(this, arguments);
-    state.pricing.pricing_mode = document.getElementById('set-pricing-mode')?.value || 'per_person';
-    state.pricing.child_rate_pct = Number(document.getElementById('set-child-pct')?.value ?? 100);
-    await saveAppSetting('pricing_config', state.pricing);
-  };
-
-  /* ==================== 4. WHATSAPP RÁPIDOS: CATEGORÍAS Y MENSAJES EDITABLES ==================== */
+  /* ==================== 4. WHATSAPP RÁPIDOS (CATEGORÍAS Y MENSAJES EDITABLES) ==================== */
   function ensureWaCategoriesLoaded() {
     state.messageTemplates.forEach(t => {
       if (!t.categoryId) {
         if (/seña|confirm/i.test(t.name)) t.categoryId = 'wcat_conf';
         else if (/bienvenida|24/i.test(t.name)) t.categoryId = 'wcat_pre';
         else if (/salida|check-out|reseña/i.test(t.name)) t.categoryId = 'wcat_out';
-        else t.categoryId = v3.waCategories[0]?.id || 'wcat_conf';
+        else t.categoryId = v4.waCategories[0]?.id || 'wcat_conf';
       }
     });
   }
 
   async function saveWaConfig() {
     await Promise.all([
-      saveAppSetting('message_categories', { list: v3.waCategories }),
+      saveAppSetting('message_categories', { list: v4.waCategories }),
       saveAppSetting('message_templates', { list: state.messageTemplates })
     ]);
   }
@@ -413,9 +550,9 @@
       </div>
       <div id="qm-body" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     `;
-    document.getElementById('qmtab-send').onclick = () => { v3.qmTab = 'send'; renderQuickMsgBody(); };
-    document.getElementById('qmtab-edit').onclick = () => { v3.qmTab = 'edit'; renderQuickMsgBody(); };
-    v3.qmTab = 'send';
+    document.getElementById('qmtab-send').onclick = () => { v4.qmTab = 'send'; renderQuickMsgBody(); };
+    document.getElementById('qmtab-edit').onclick = () => { v4.qmTab = 'edit'; renderQuickMsgBody(); };
+    v4.qmTab = 'send';
     renderQuickMsgBody();
     modal.classList.remove('hidden');
   };
@@ -426,14 +563,14 @@
     const bEdit = document.getElementById('qmtab-edit');
     const act = 'py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
     const idl = 'py-1.5 rounded-lg text-xs font-bold text-slate-500';
-    bSend.className = v3.qmTab === 'send' ? act : idl;
-    bEdit.className = v3.qmTab === 'edit' ? act : idl;
+    bSend.className = v4.qmTab === 'send' ? act : idl;
+    bEdit.className = v4.qmTab === 'edit' ? act : idl;
 
-    if (v3.qmTab === 'send') {
+    if (v4.qmTab === 'send') {
       const upcoming = state.bookings.filter(b => isBookingRental(b)).sort((a, b) => a.check_in.localeCompare(b.check_in));
-      const filteredTpls = v3.qmCatFilter === 'all'
+      const filteredTpls = v4.qmCatFilter === 'all'
         ? state.messageTemplates
-        : state.messageTemplates.filter(t => t.categoryId === v3.qmCatFilter);
+        : state.messageTemplates.filter(t => t.categoryId === v4.qmCatFilter);
 
       body.innerHTML = `
         <button type="button" onclick="closeModal('quick-msg-modal'); copyFreeDatesWhatsApp();" class="w-full p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-left flex items-center justify-between">
@@ -456,8 +593,8 @@
         <div class="space-y-1.5">
           <span class="text-[10px] font-bold uppercase text-slate-400 block">Tipo de mensaje</span>
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-qcat="all" class="chip-pill ${v3.qmCatFilter === 'all' ? 'active' : 'text-slate-500'}">Todos</button>
-            ${v3.waCategories.map(c => `<button type="button" data-qcat="${esc(c.id)}" class="chip-pill ${v3.qmCatFilter === c.id ? 'active' : 'text-slate-500'}">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}
+            <button type="button" data-qcat="all" class="chip-pill ${v4.qmCatFilter === 'all' ? 'active' : 'text-slate-500'}">Todos</button>
+            ${v4.waCategories.map(c => `<button type="button" data-qcat="${esc(c.id)}" class="chip-pill ${v4.qmCatFilter === c.id ? 'active' : 'text-slate-500'}">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}
           </div>
         </div>
 
@@ -471,7 +608,7 @@
         </div>
 
         <div>
-          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Vista previa (podés editar antes de enviar)</label>
+          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Vista previa (editable antes de enviar)</label>
           <textarea id="qm-preview-edit" rows="6" class="w-full p-3 rounded-xl text-xs leading-relaxed border border-emerald-500/25 bg-emerald-500/5"></textarea>
         </div>
 
@@ -482,7 +619,7 @@
       `;
 
       body.querySelectorAll('[data-qcat]').forEach(btn => {
-        btn.onclick = () => { v3.qmCatFilter = btn.getAttribute('data-qcat'); renderQuickMsgBody(); };
+        btn.onclick = () => { v4.qmCatFilter = btn.getAttribute('data-qcat'); renderQuickMsgBody(); };
       });
       const refreshPreview = () => {
         const b = state.bookings.find(x => x.id === document.getElementById('qm-booking').value) || { guest_name: 'Huésped', check_in: toLocalISO(new Date()), check_out: addDaysISO(toLocalISO(new Date()), 2) };
@@ -504,18 +641,17 @@
       refreshPreview();
       enhanceAllSelects();
     } else {
-      // PESTAÑA EDITAR CATEGORÍAS Y MENSAJES
-      if (!v3.qmEditingTplId || !state.messageTemplates.some(t => t.id === v3.qmEditingTplId)) {
-        v3.qmEditingTplId = state.messageTemplates[0]?.id || null;
+      if (!v4.qmEditingTplId || !state.messageTemplates.some(t => t.id === v4.qmEditingTplId)) {
+        v4.qmEditingTplId = state.messageTemplates[0]?.id || null;
       }
-      const curTpl = state.messageTemplates.find(t => t.id === v3.qmEditingTplId);
+      const curTpl = state.messageTemplates.find(t => t.id === v4.qmEditingTplId);
       const vars = ['{huesped}', '{checkin}', '{checkout}', '{personas}', '{noches}', '{total}', '{seña}', '{saldo}', '{garantia}'];
 
       body.innerHTML = `
         <div class="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-900/70 space-y-2.5">
           <h4 class="text-xs font-extrabold">Tipos / Categorías de mensajes</h4>
           <div class="space-y-1.5">
-            ${v3.waCategories.map((c, idx) => `
+            ${v4.waCategories.map((c, idx) => `
               <div class="flex items-center gap-1.5">
                 <input type="text" maxlength="2" value="${esc(c.emoji)}" data-wce="${idx}" class="w-10 text-center py-1.5 rounded-lg text-xs border" />
                 <input type="text" value="${esc(c.name)}" data-wcn="${idx}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border" />
@@ -535,13 +671,13 @@
             <button type="button" id="qm-new-tpl-btn" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[11px] font-extrabold">+ Nuevo mensaje</button>
           </div>
           <select id="qm-edit-tpl-select" class="w-full">
-            ${state.messageTemplates.map(t => `<option value="${esc(t.id)}" ${t.id === v3.qmEditingTplId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+            ${state.messageTemplates.map(t => `<option value="${esc(t.id)}" ${t.id === v4.qmEditingTplId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
           </select>
           ${curTpl ? `
             <div class="grid grid-cols-2 gap-2">
               <input id="qm-edit-name" type="text" value="${esc(curTpl.name)}" placeholder="Nombre" class="px-2.5 py-2 rounded-xl text-xs font-bold border" />
               <select id="qm-edit-cat" class="w-full">
-                ${v3.waCategories.map(c => `<option value="${esc(c.id)}" ${curTpl.categoryId === c.id ? 'selected' : ''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}
+                ${v4.waCategories.map(c => `<option value="${esc(c.id)}" ${curTpl.categoryId === c.id ? 'selected' : ''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}
               </select>
             </div>
             <div class="flex flex-wrap gap-1">
@@ -557,16 +693,16 @@
       `;
 
       body.querySelectorAll('[data-wce]').forEach(inp => {
-        inp.onchange = async () => { v3.waCategories[inp.dataset.wce].emoji = inp.value.trim() || '💬'; await saveWaConfig(); showToast('Categoría actualizada ✓', 'success'); };
+        inp.onchange = async () => { v4.waCategories[inp.dataset.wce].emoji = inp.value.trim() || '💬'; await saveWaConfig(); showToast('Categoría actualizada ✓', 'success'); };
       });
       body.querySelectorAll('[data-wcn]').forEach(inp => {
-        inp.onchange = async () => { if (!inp.value.trim()) return; v3.waCategories[inp.dataset.wcn].name = inp.value.trim(); await saveWaConfig(); renderQuickMsgBody(); };
+        inp.onchange = async () => { if (!inp.value.trim()) return; v4.waCategories[inp.dataset.wcn].name = inp.value.trim(); await saveWaConfig(); renderQuickMsgBody(); };
       });
       body.querySelectorAll('[data-wcd]').forEach(btn => {
         btn.onclick = async () => {
-          if (v3.waCategories.length <= 1) return showToast('Dejá al menos 1 categoría', 'warn');
-          const removed = v3.waCategories.splice(Number(btn.dataset.wcd), 1)[0];
-          const fb = v3.waCategories[0].id;
+          if (v4.waCategories.length <= 1) return showToast('Dejá al menos 1 categoría', 'warn');
+          const removed = v4.waCategories.splice(Number(btn.dataset.wcd), 1)[0];
+          const fb = v4.waCategories[0].id;
           state.messageTemplates.forEach(t => { if (t.categoryId === removed.id) t.categoryId = fb; });
           await saveWaConfig();
           renderQuickMsgBody();
@@ -576,15 +712,15 @@
         const name = document.getElementById('new-wcat-name').value.trim();
         const emoji = document.getElementById('new-wcat-emoji').value.trim() || '💬';
         if (!name) return;
-        v3.waCategories.push({ id: 'wcat_' + Date.now(), name, emoji });
+        v4.waCategories.push({ id: 'wcat_' + Date.now(), name, emoji });
         await saveWaConfig();
         renderQuickMsgBody();
       };
-      document.getElementById('qm-edit-tpl-select').onchange = e => { v3.qmEditingTplId = e.target.value; renderQuickMsgBody(); };
+      document.getElementById('qm-edit-tpl-select').onchange = e => { v4.qmEditingTplId = e.target.value; renderQuickMsgBody(); };
       document.getElementById('qm-new-tpl-btn').onclick = async () => {
         const id = 'tpl_' + Date.now();
-        state.messageTemplates.push({ id, name: 'Nuevo mensaje', categoryId: v3.waCategories[0].id, text: '¡Hola {huesped}! ' });
-        v3.qmEditingTplId = id;
+        state.messageTemplates.push({ id, name: 'Nuevo mensaje', categoryId: v4.waCategories[0].id, text: '¡Hola {huesped}! ' });
+        v4.qmEditingTplId = id;
         await saveWaConfig();
         renderQuickMsgBody();
       };
@@ -610,7 +746,7 @@
       if (delBtn) delBtn.onclick = async () => {
         if (state.messageTemplates.length <= 1) return showToast('Dejá al menos 1 mensaje', 'warn');
         state.messageTemplates = state.messageTemplates.filter(t => t.id !== curTpl.id);
-        v3.qmEditingTplId = state.messageTemplates[0].id;
+        v4.qmEditingTplId = state.messageTemplates[0].id;
         await saveWaConfig();
         renderQuickMsgBody();
       };
@@ -618,12 +754,12 @@
     }
   }
 
-  /* ==================== 5. INFO ÚTIL & ARCHIVOS POTENCIADO ==================== */
+  /* ==================== 5. INFO ÚTIL & ARCHIVOS (SIN LÍMITES + MÚLTIPLES TELÉFONOS) ==================== */
   window.openInfoModal = function () {
     const modal = document.getElementById('info-modal');
     const box = modal.querySelector('.animate-sheet');
-    v3.infoFormOpen = false;
-    v3.infoEditingId = null;
+    v4.infoFormOpen = false;
+    v4.infoEditingId = null;
 
     box.innerHTML = `
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
@@ -636,7 +772,7 @@
           <button type="button" onclick="closeModal('info-modal')" class="p-1.5 rounded-lg text-slate-400">✕</button>
         </div>
       </div>
-      <div class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div id="info-modal-scroll" class="flex-1 overflow-y-auto p-4 space-y-3">
         <div id="info-editor-drawer" class="hidden p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-sky-500/25 space-y-2.5"></div>
         <input id="info-search-input" type="text" placeholder="🔍 Buscar Wi-Fi, plomero, reglamento, PDF..." class="w-full px-3 py-2 rounded-xl text-xs font-semibold border" />
         <div id="info-cat-pills" class="flex flex-wrap gap-1.5"></div>
@@ -645,12 +781,14 @@
     `;
 
     document.getElementById('info-toggle-form-btn').onclick = () => {
-      v3.infoEditingId = null;
-      v3.infoFormOpen = !v3.infoFormOpen;
+      v4.infoEditingId = null;
+      v4.techPhonesDraft = [''];
+      v4.infoFormOpen = !v4.infoFormOpen;
       renderInfoEditorDrawer();
+      if (v4.infoFormOpen) document.getElementById('info-modal-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     };
     document.getElementById('info-search-input').oninput = e => {
-      v3.infoSearch = e.target.value.trim().toLowerCase();
+      v4.infoSearch = e.target.value.trim().toLowerCase();
       renderEnhancedInfoList();
     };
 
@@ -663,23 +801,29 @@
     const el = document.getElementById('info-cat-pills');
     if (!el) return;
     el.innerHTML = INFO_CATEGORIES.map(c => `
-      <button type="button" data-icat="${c.id}" class="chip-pill ${v3.infoCatFilter === c.id ? 'active' : 'text-slate-500'}">${c.icon} ${c.label}</button>
+      <button type="button" data-icat="${c.id}" class="chip-pill ${v4.infoCatFilter === c.id ? 'active' : 'text-slate-500'}">${c.icon} ${c.label}</button>
     `).join('');
     el.querySelectorAll('[data-icat]').forEach(btn => {
-      btn.onclick = () => { v3.infoCatFilter = btn.dataset.icat; renderInfoPills(); renderEnhancedInfoList(); };
+      btn.onclick = () => { v4.infoCatFilter = btn.dataset.icat; renderInfoPills(); renderEnhancedInfoList(); };
     });
   }
 
   function renderInfoEditorDrawer() {
     const drawer = document.getElementById('info-editor-drawer');
     if (!drawer) return;
-    drawer.classList.toggle('hidden', !v3.infoFormOpen);
-    if (!v3.infoFormOpen) return;
+    drawer.classList.toggle('hidden', !v4.infoFormOpen);
+    if (!v4.infoFormOpen) return;
 
-    const item = v3.infoEditingId ? state.infoFiles.find(x => x.id === v3.infoEditingId) : null;
+    const item = v4.infoEditingId ? state.infoFiles.find(x => x.id === v4.infoEditingId) : null;
     const meta = (state.extFields.info_files && item && state.extFields.info_files[item.id]) || {};
-    const st = item ? (item.item_type === 'file' ? 'file' : (meta.subtype || 'nota')) : v3.infoSubtype;
-    v3.infoSubtype = st;
+    const st = item ? (item.item_type === 'file' ? 'file' : (meta.subtype || 'nota')) : v4.infoSubtype;
+    v4.infoSubtype = st;
+
+    if (st === 'tecnico' && (!v4.techPhonesDraft || !v4.techPhonesDraft.length)) {
+      v4.techPhonesDraft = Array.isArray(meta.contact_phones) && meta.contact_phones.length
+        ? [...meta.contact_phones]
+        : [meta.contact_phone || ''];
+    }
 
     drawer.innerHTML = `
       <div class="flex items-center justify-between">
@@ -704,11 +848,19 @@
           <input id="inf3-wifi-pass" type="text" value="${esc(meta.wifi_pass || '')}" placeholder="Clave / Contraseña" class="px-3 py-2 rounded-xl text-xs font-bold border" />
         </div>
       ` : st === 'tecnico' ? `
-        <div class="grid grid-cols-2 gap-2">
-          <input id="inf3-phone" type="tel" value="${esc(meta.contact_phone || '')}" placeholder="Teléfono / WhatsApp" class="px-3 py-2 rounded-xl text-xs font-bold border" />
-          <input id="inf3-role" type="text" value="${esc(meta.contact_role || '')}" placeholder="Rubro (Electricista...)" class="px-3 py-2 rounded-xl text-xs border" />
+        <input id="inf3-role" type="text" value="${esc(meta.contact_role || '')}" placeholder="Rubro (Electricista, Piletero, Gasista...)" class="w-full px-3 py-2 rounded-xl text-xs border" />
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-400">Teléfonos / WhatsApp</span>
+            <button type="button" id="inf3-add-phone" class="text-[10px] font-extrabold text-sky-500">+ Agregar teléfono</button>
+          </div>
+          ${v4.techPhonesDraft.map((ph, idx) => `
+            <div class="flex items-center gap-1.5">
+              <input type="tel" data-tph="${idx}" value="${esc(ph)}" placeholder="Ej. 351..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl text-xs font-bold border" />
+              ${v4.techPhonesDraft.length > 1 ? `<button type="button" data-tphd="${idx}" class="px-2 py-1.5 rounded-lg bg-rose-500/12 text-rose-500 text-xs font-bold">✕</button>` : ''}
+            </div>`).join('')}
         </div>
-        <textarea id="inf3-content" rows="2" placeholder="Horarios, notas o dirección..." class="w-full px-3 py-2 rounded-xl text-xs border">${esc(item?.content || '')}</textarea>
+        <textarea id="inf3-content" rows="2" placeholder="Horarios, notas o dirección..." class="w-full px-3 py-2 rounded-xl text-xs border">${esc(meta.contact_notes ?? item?.content ?? '')}</textarea>
       ` : st === 'file' ? `
         <input id="inf3-file" type="file" accept=".pdf,image/*,.doc,.docx" class="w-full text-xs text-slate-400" />
         ${item?.file_name ? `<p class="text-[10px] text-sky-500">Actual: ${esc(item.file_name)}</p>` : ''}
@@ -725,9 +877,22 @@
     `;
 
     drawer.querySelectorAll('[data-ist]').forEach(btn => {
-      btn.onclick = () => { v3.infoSubtype = btn.dataset.ist; renderInfoEditorDrawer(); };
+      btn.onclick = () => {
+        v4.infoSubtype = btn.dataset.ist;
+        if (v4.infoSubtype === 'tecnico' && !v4.techPhonesDraft.length) v4.techPhonesDraft = [''];
+        renderInfoEditorDrawer();
+      };
     });
-    document.getElementById('info-cancel-edit').onclick = () => { v3.infoFormOpen = false; v3.infoEditingId = null; renderInfoEditorDrawer(); };
+    drawer.querySelectorAll('[data-tph]').forEach(inp => {
+      inp.oninput = () => { v4.techPhonesDraft[inp.dataset.tph] = inp.value; };
+    });
+    drawer.querySelectorAll('[data-tphd]').forEach(btn => {
+      btn.onclick = () => { v4.techPhonesDraft.splice(Number(btn.dataset.tphd), 1); renderInfoEditorDrawer(); };
+    });
+    const addPh = document.getElementById('inf3-add-phone');
+    if (addPh) addPh.onclick = () => { v4.techPhonesDraft.push(''); renderInfoEditorDrawer(); };
+
+    document.getElementById('info-cancel-edit').onclick = () => { v4.infoFormOpen = false; v4.infoEditingId = null; renderInfoEditorDrawer(); };
     document.getElementById('inf3-save-btn').onclick = saveEnhancedInfoItem;
     enhanceAllSelects();
   }
@@ -739,25 +904,27 @@
     const inWelcome = document.getElementById('inf3-welcome').checked;
     if (!title) return showToast('Escribí un título', 'error');
 
-    const existing = v3.infoEditingId ? state.infoFiles.find(x => x.id === v3.infoEditingId) : null;
-    const id = existing ? existing.id : ('inf_' + Date.now());
+    const existing = v4.infoEditingId ? state.infoFiles.find(x => x.id === v4.infoEditingId) : null;
+    const id = existing ? existing.id : ('inf_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
     let content = '', fileData = existing?.file_data || '', fileName = existing?.file_name || '';
-    const extraMeta = { subtype: v3.infoSubtype, pinned };
+    const extraMeta = { subtype: v4.infoSubtype, pinned };
 
-    if (v3.infoSubtype === 'wifi') {
+    if (v4.infoSubtype === 'wifi') {
       const net = document.getElementById('inf3-wifi-net').value.trim();
       const pass = document.getElementById('inf3-wifi-pass').value.trim();
       extraMeta.wifi_network = net;
       extraMeta.wifi_pass = pass;
       content = `Red: ${net || '-'} | Clave: ${pass || '-'}`;
-    } else if (v3.infoSubtype === 'tecnico') {
-      const phone = document.getElementById('inf3-phone').value.trim();
+    } else if (v4.infoSubtype === 'tecnico') {
+      const phones = v4.techPhonesDraft.map(p => p.trim()).filter(Boolean);
       const role = document.getElementById('inf3-role').value.trim();
       const notes = document.getElementById('inf3-content').value.trim();
-      extraMeta.contact_phone = phone;
+      extraMeta.contact_phones = phones;
+      extraMeta.contact_phone = phones[0] || '';
       extraMeta.contact_role = role;
-      content = [role, phone, notes].filter(Boolean).join(' · ');
-    } else if (v3.infoSubtype === 'file') {
+      extraMeta.contact_notes = notes;
+      content = [role, phones.join(' / '), notes].filter(Boolean).join(' · ') || title;
+    } else if (v4.infoSubtype === 'file') {
       const file = document.getElementById('inf3-file')?.files?.[0];
       if (!file && !existing) return showToast('Elegí un PDF o imagen', 'error');
       if (file) {
@@ -774,12 +941,12 @@
     }
 
     const payload = {
-      id, title, item_type: v3.infoSubtype === 'file' ? 'file' : 'info',
+      id, title, item_type: v4.infoSubtype === 'file' ? 'file' : 'info',
       content, file_data: fileData, file_name: fileName,
       include_in_welcome: inWelcome, tag
     };
     const { error } = await safeUpsert('info_files', payload, ['tag']);
-    if (error) return showToast('Error: ' + error.message, 'error');
+    if (error) return showToast('Error al guardar: ' + error.message, 'error');
 
     if (!state.extFields.info_files) state.extFields.info_files = {};
     state.extFields.info_files[id] = { ...(state.extFields.info_files[id] || {}), ...extraMeta };
@@ -788,8 +955,9 @@
     if (existing) Object.assign(existing, payload);
     else state.infoFiles.unshift(payload);
 
-    v3.infoFormOpen = false;
-    v3.infoEditingId = null;
+    v4.infoFormOpen = false;
+    v4.infoEditingId = null;
+    v4.techPhonesDraft = [''];
     renderInfoEditorDrawer();
     renderEnhancedInfoList();
     renderInfoBadge();
@@ -803,12 +971,12 @@
 
     let list = [...state.infoFiles].filter(f => {
       const m = extMap[f.id] || {};
-      if (v3.infoCatFilter === 'pinned' && !m.pinned) return false;
-      if (v3.infoCatFilter === 'Archivos' && f.item_type !== 'file') return false;
-      if (!['all', 'pinned', 'Archivos'].includes(v3.infoCatFilter) && f.tag !== v3.infoCatFilter) return false;
-      if (v3.infoSearch) {
+      if (v4.infoCatFilter === 'pinned' && !m.pinned) return false;
+      if (v4.infoCatFilter === 'Archivos' && f.item_type !== 'file') return false;
+      if (!['all', 'pinned', 'Archivos'].includes(v4.infoCatFilter) && f.tag !== v4.infoCatFilter) return false;
+      if (v4.infoSearch) {
         const hay = `${f.title} ${f.content} ${f.tag} ${f.file_name}`.toLowerCase();
-        if (!hay.includes(v3.infoSearch)) return false;
+        if (!hay.includes(v4.infoSearch)) return false;
       }
       return true;
     });
@@ -822,8 +990,9 @@
 
     el.innerHTML = list.map(f => {
       const m = extMap[f.id] || {};
-      const phoneRaw = m.contact_phone || (f.content || '').match(/\+?\d[\d\s\-]{6,}/)?.[0] || '';
-      const tel = phoneRaw.replace(/[^\d+]/g, '');
+      const phones = Array.isArray(m.contact_phones) && m.contact_phones.length
+        ? m.contact_phones
+        : (m.contact_phone ? [m.contact_phone] : ((f.content || '').match(/\+?\d[\d\s\-]{6,}/g) || []));
       const isImg = f.item_type === 'file' && String(f.file_data || '').startsWith('data:image/');
       const shareText = f.item_type === 'info' ? `*${f.title}*\n${f.content}` : `*${f.title}* (${f.file_name})`;
 
@@ -850,8 +1019,11 @@
           <div class="flex flex-wrap gap-1.5">
             ${m.wifi_pass ? `<button type="button" data-copy="${esc(m.wifi_pass)}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 text-[10px] font-extrabold">Copiar clave</button>` : ''}
             ${f.item_type === 'info' ? `<button type="button" data-copy="${esc(f.content)}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-[10px] font-bold border border-slate-200 dark:border-slate-700">Copiar</button>` : ''}
-            ${tel ? `<a href="tel:${esc(tel)}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 text-[10px] font-bold">📞 Llamar</a>` : ''}
-            ${tel ? `<a href="https://wa.me/${esc(tel.replace(/\D/g, ''))}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">WA Técnico</a>` : ''}
+            ${phones.map((ph, i) => {
+              const clean = ph.replace(/[^\d+]/g, '');
+              return `<a href="tel:${esc(clean)}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 text-[10px] font-bold">📞 ${phones.length > 1 ? `Tel ${i + 1}` : 'Llamar'}</a>
+                      <a href="https://wa.me/${esc(clean.replace(/\D/g, ''))}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">WA ${phones.length > 1 ? i + 1 : ''}</a>`;
+            }).join('')}
             <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/12 text-emerald-500 text-[10px] font-bold">Compartir WA</a>
             ${f.item_type === 'file' ? `<a href="${esc(f.file_data)}" download="${esc(f.file_name || 'archivo')}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 text-[10px] font-bold">Descargar</a>` : ''}
           </div>
@@ -874,9 +1046,13 @@
     });
     el.querySelectorAll('[data-edit]').forEach(btn => {
       btn.onclick = () => {
-        v3.infoEditingId = btn.dataset.edit;
-        v3.infoFormOpen = true;
+        const fid = btn.dataset.edit;
+        const m = (state.extFields.info_files && state.extFields.info_files[fid]) || {};
+        v4.infoEditingId = fid;
+        v4.techPhonesDraft = Array.isArray(m.contact_phones) && m.contact_phones.length ? [...m.contact_phones] : [m.contact_phone || ''];
+        v4.infoFormOpen = true;
         renderInfoEditorDrawer();
+        document.getElementById('info-modal-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
       };
     });
   }
@@ -885,18 +1061,23 @@
   async function bootEnhancements() {
     ensureSmartSelectSheet();
     declutterRoutinesView();
-    injectPerPersonPricingUI();
+    injectRatesShortcutButton();
     enhanceAllSelects();
     globalObserver.observe(document.body, { childList: true, subtree: true });
 
     try {
-      const { data } = await sb.from('app_settings').select('*').eq('id', 'message_categories').maybeSingle();
-      if (Array.isArray(data?.value?.list) && data.value.list.length) {
-        v3.waCategories = data.value.list;
+      const { data } = await sb.from('app_settings').select('*').in('id', ['message_categories', 'pricing_config']);
+      if (Array.isArray(data)) {
+        const mc = data.find(r => r.id === 'message_categories')?.value;
+        if (Array.isArray(mc?.list) && mc.list.length) v4.waCategories = mc.list;
+
+        const pc = data.find(r => r.id === 'pricing_config')?.value;
+        if (Array.isArray(pc?.person_tiers) && pc.person_tiers.length) v4.personTiers = pc.person_tiers;
+        if (Array.isArray(pc?.discounts) && pc.discounts.length) v4.discounts = pc.discounts;
       }
       ensureWaCategoriesLoaded();
     } catch (e) {
-      console.warn('v3 load warn:', e);
+      console.warn('v4 load warn:', e);
     }
   }
 
